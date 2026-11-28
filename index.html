@@ -1,0 +1,3659 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>從零開始的個經世界｜Pixel Micro (Besanko &amp; Braeutigam 6e)</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans TC + JetBrains Mono + Silkscreen for crisp pixel tags -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700;900&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --grid-bg: #738595;
+      --grid-line: #5e7080;
+      --ink: #1a1a1a;
+      --amber: #e6b87d;
+      --sage: #9eb892;
+      --rose: #c98fa3;
+      --dblue: #8faec9;
+      --cream: #f0ead6;
+      --lslate: #d4dce3;
+      --player-dark: #171b21;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background-color: #20262e;
+      color: #f4f6f8;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    .font-mono-pixel {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .font-pixel-tag {
+      font-family: 'Silkscreen', 'JetBrains Mono', monospace;
+    }
+
+    /* Retro Slate-Blue Grid Canvas */
+    .pixel-grid-stage {
+      background-color: var(--grid-bg);
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1.5px, transparent 1.5px),
+        linear-gradient(to bottom, var(--grid-line) 1.5px, transparent 1.5px);
+      background-size: 32px 32px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Retro Pixel Card Styling */
+    .pixel-box {
+      border: 3px solid var(--ink);
+      box-shadow: 4px 4px 0 var(--ink);
+      border-radius: 6px;
+      color: var(--ink);
+    }
+
+    .pixel-box-sm {
+      border: 2.5px solid var(--ink);
+      box-shadow: 3px 3px 0 var(--ink);
+      border-radius: 5px;
+      color: var(--ink);
+    }
+
+    .pixel-btn {
+      border: 2.5px solid var(--ink);
+      box-shadow: 3px 3px 0 var(--ink);
+      border-radius: 6px;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+      cursor: pointer;
+    }
+    .pixel-btn:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+    .pixel-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 var(--ink);
+    }
+
+    /* Pastel fills */
+    .bg-amber-retro { background-color: var(--amber); }
+    .bg-sage-retro { background-color: var(--sage); }
+    .bg-rose-retro { background-color: var(--rose); }
+    .bg-dblue-retro { background-color: var(--dblue); }
+    .bg-cream-retro { background-color: var(--cream); }
+    .bg-lslate-retro { background-color: var(--lslate); }
+
+    /* Cinematic Video Subtitle Outline */
+    .cinema-subtitle {
+      color: #ffffff;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      text-shadow:
+        -2px -2px 0 #111,
+         2px -2px 0 #111,
+        -2px  2px 0 #111,
+         2px  2px 0 #111,
+         0px  3px 6px rgba(0, 0, 0, 0.85);
+    }
+
+    /* Pixel Speech Bubble */
+    .speech-bubble {
+      position: relative;
+      background: #ffffff;
+      border: 2.5px solid var(--ink);
+      box-shadow: 3px 3px 0 var(--ink);
+      border-radius: 6px;
+      color: var(--ink);
+      padding: 4px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.3;
+      white-space: nowrap;
+      animation: popIn 0.38s cubic-bezier(0.22, 1.4, 0.36, 1) forwards;
+    }
+    .speech-bubble::after {
+      content: '';
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 6px solid transparent;
+      border-right: 6px solid transparent;
+      border-top: 8px solid var(--ink);
+    }
+    .speech-bubble::before {
+      content: '';
+      position: absolute;
+      bottom: -5px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 4px solid transparent;
+      border-right: 4px solid transparent;
+      border-top: 6px solid #ffffff;
+      z-index: 2;
+    }
+
+    /* Keyframe Animations */
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.65) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes idleBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+    @keyframes walkInLeft {
+      0% { opacity: 0; transform: translateX(-40px); }
+      60% { opacity: 1; transform: translateX(4px); }
+      100% { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes walkInRight {
+      0% { opacity: 0; transform: translateX(40px); }
+      60% { opacity: 1; transform: translateX(-4px); }
+      100% { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes floatSmoke {
+      0% { opacity: 0.9; transform: translateY(0) scale(0.8); }
+      100% { opacity: 0; transform: translateY(-28px) scale(1.4); }
+    }
+    @keyframes flyRight {
+      0% { opacity: 0; transform: translateX(-20px) scale(0.8); }
+      25% { opacity: 1; }
+      80% { opacity: 1; }
+      100% { opacity: 0; transform: translateX(36px) scale(1); }
+    }
+    @keyframes flyLeft {
+      0% { opacity: 0; transform: translateX(20px) scale(0.8); }
+      25% { opacity: 1; }
+      80% { opacity: 1; }
+      100% { opacity: 0; transform: translateX(-36px) scale(1); }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { filter: drop-shadow(0 0 2px rgba(230, 184, 125, 0.5)); }
+      50% { filter: drop-shadow(0 0 8px rgba(230, 184, 125, 1)); }
+    }
+    @keyframes drawLine {
+      from { stroke-dashoffset: 400; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    .anim-bounce { animation: idleBounce 1.4s ease-in-out infinite; }
+    .anim-pop { animation: popIn 0.42s cubic-bezier(0.22, 1.35, 0.36, 1) forwards; }
+    .anim-walk-left { animation: walkInLeft 0.55s ease-out forwards; }
+    .anim-walk-right { animation: walkInRight 0.55s ease-out forwards; }
+    .anim-smoke { animation: floatSmoke 2.2s ease-out infinite; }
+    .anim-fly-r { animation: flyRight 1.8s ease-in-out infinite; }
+    .anim-fly-l { animation: flyLeft 1.8s ease-in-out infinite; }
+    .anim-draw {
+      stroke-dasharray: 400;
+      stroke-dashoffset: 400;
+      animation: drawLine 0.9s ease-out forwards;
+    }
+
+    /* Corner bracket highlight like explainer video */
+    .bracket-highlight {
+      position: relative;
+    }
+    .bracket-highlight::before,
+    .bracket-highlight::after {
+      content: '';
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-color: #facc15;
+      border-style: solid;
+      pointer-events: none;
+    }
+    .bracket-highlight::before {
+      top: -6px;
+      left: -6px;
+      border-width: 3px 0 0 3px;
+    }
+    .bracket-highlight::after {
+      bottom: -6px;
+      right: -6px;
+      border-width: 0 3px 3px 0;
+    }
+
+    /* Custom range slider */
+    input[type='range'].pixel-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 10px;
+      background: #2b333d;
+      border: 2px solid #1a1a1a;
+      border-radius: 4px;
+      outline: none;
+    }
+    input[type='range'].pixel-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      background: #e6b87d;
+      border: 2.5px solid #1a1a1a;
+      border-radius: 4px;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 #1a1a1a;
+    }
+
+    /* Scrollbar styling */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #171b21;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #475569;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== TOP NAVIGATION BAR ==================== -->
+  <header class="bg-[#171b21] border-b-2 border-[#0e1116] sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand & Textbook Badge -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 bg-amber-retro pixel-box-sm flex items-center justify-center shrink-0" id="brand-logo-slot"></div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-black tracking-tight text-white leading-none">
+              從零開始的個經世界
+              <span class="text-[#e6b87d] font-pixel-tag text-xs sm:text-sm ml-1">Pixel Micro</span>
+            </h1>
+            <span class="hidden md:inline-block text-[11px] font-mono-pixel font-bold bg-[#2a323d] text-[#d4dce3] px-2 py-0.5 rounded border border-[#475569]">
+              Besanko &amp; Braeutigam 6e
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-0.5 hidden sm:block">動畫式個體經濟學互動學習平台・涵蓋全書 7 篇 17 章</p>
+        </div>
+      </div>
+
+      <!-- Mode Switcher Tabs -->
+      <nav class="flex items-center gap-1.5 sm:gap-2 flex-wrap" aria-label="學習模式切換">
+        <button onclick="setMode('video')" id="tab-video" class="pixel-btn px-2.5 sm:px-3.5 py-1.5 text-xs sm:text-sm font-bold flex items-center gap-1.5">
+          <span>🎬</span><span>動畫播放</span>
+        </button>
+        <button onclick="setMode('sandbox')" id="tab-sandbox" class="pixel-btn px-2.5 sm:px-3.5 py-1.5 text-xs sm:text-sm font-bold flex items-center gap-1.5">
+          <span>🧪</span><span>互動實驗室</span>
+        </button>
+        <button onclick="setMode('notes')" id="tab-notes" class="pixel-btn px-2.5 sm:px-3.5 py-1.5 text-xs sm:text-sm font-bold flex items-center gap-1.5">
+          <span>📖</span><span>雙語筆記</span>
+        </button>
+        <button onclick="setMode('toc')" id="tab-toc" class="pixel-btn px-2.5 sm:px-3.5 py-1.5 text-xs sm:text-sm font-bold flex items-center gap-1.5">
+          <span>🗺️</span><span>全書目錄 (17章)</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-4 flex flex-col gap-4">
+
+    <!-- Episode Quick-Selector Ribbon (visible in video/sandbox/notes modes) -->
+    <section id="episode-ribbon" class="flex items-center gap-2 overflow-x-auto pb-1">
+      <span class="text-xs font-bold text-slate-400 shrink-0 mr-1">選擇單元：</span>
+      <div id="episode-pills" class="flex items-center gap-2"></div>
+    </section>
+
+    <!-- ==================== MODE 1: VIDEO ANIMATION PLAYER ==================== -->
+    <section id="view-video" class="flex flex-col">
+      <!-- Retro Video Player Frame -->
+      <div class="rounded-xl overflow-hidden border-[3px] border-[#111] shadow-[0_14px_40px_rgba(0,0,0,0.55)] bg-[#171b21]">
+
+        <!-- 16:9-ish Responsive Animated Grid Stage -->
+        <div id="video-stage" class="pixel-grid-stage w-full min-h-[430px] sm:min-h-[490px] lg:min-h-[530px] flex flex-col justify-between p-3 sm:p-5 select-none">
+
+          <!-- Stage Top HUD: Concept Pills + Current Chapter Badge -->
+          <div class="flex items-start justify-between gap-2 z-20 flex-wrap">
+            <div id="stage-concept-pills" class="flex items-center gap-1.5 flex-wrap"></div>
+            <div class="bg-[#171b21]/90 text-white border-2 border-[#1a1a1a] rounded px-2.5 py-1 text-xs font-mono-pixel font-bold flex items-center gap-2 shadow-[2px_2px_0_#1a1a1a]">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block animate-pulse" id="live-dot"></span>
+              <span id="stage-ep-badge">EP 01｜CH 2</span>
+            </div>
+          </div>
+
+          <!-- Dynamic Animated Scene Content Layer -->
+          <div id="stage-scene-content" class="flex-1 flex items-center justify-center my-3 relative z-10 w-full">
+            <!-- Populated dynamically by JS -->
+          </div>
+
+          <!-- Big Inviting Play Button Overlay (shown before first play / when ended) -->
+          <div id="play-overlay" class="absolute inset-0 z-30 flex items-center justify-center bg-black/20 pointer-events-none">
+            <button onclick="startFromOverlay()" class="pointer-events-auto pixel-btn bg-amber-retro text-[#1a1a1a] px-6 py-3 text-base sm:text-lg font-black flex items-center gap-2.5 hover:scale-105 transition-transform">
+              <span class="text-xl">▶</span>
+              <span id="play-overlay-text">點擊開始播放動畫</span>
+            </button>
+          </div>
+
+          <!-- Cinematic Subtitle Bar -->
+          <div class="z-20 w-full flex flex-col items-center justify-end pb-1">
+            <div class="max-w-3xl text-center px-3 py-1.5 rounded-lg bg-black/25 backdrop-blur-[1px]">
+              <p id="stage-subtitle" class="cinema-subtitle text-base sm:text-xl md:text-[22px] leading-snug">
+                載入中...
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Video Player Control Bar -->
+        <div class="bg-[#14181e] border-t-2 border-[#0b0e12] px-3 sm:px-5 py-3 flex flex-col gap-2.5">
+          <!-- Interactive Timeline Progress Bar with Scene Markers -->
+          <div class="relative w-full h-5 flex items-center cursor-pointer group" id="timeline-track" onclick="seekTimeline(event)">
+            <div class="w-full h-2.5 bg-[#2a313c] rounded-full overflow-hidden border border-[#0f1318]">
+              <div id="timeline-fill" class="h-full bg-[#e6b87d] transition-all duration-150" style="width: 0%;"></div>
+            </div>
+            <!-- Scene Marker Dots injected by JS -->
+            <div id="timeline-markers" class="absolute inset-0 pointer-events-none"></div>
+          </div>
+
+          <!-- Controls Row -->
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+            <!-- Left controls: Play/Pause, Prev, Next, Replay, Scene Counter -->
+            <div class="flex items-center gap-1.5 sm:gap-2">
+              <button onclick="togglePlay()" id="btn-play-pause" class="bg-[#e6b87d] hover:bg-[#efc892] text-[#1a1a1a] font-black px-3.5 py-1.5 rounded border-2 border-[#111] shadow-[2px_2px_0_#000] flex items-center gap-1.5 min-w-[82px] justify-center">
+                <span id="play-icon">▶</span><span id="play-label">播放</span>
+              </button>
+              <button onclick="prevScene()" title="上一幕" class="bg-[#252c36] hover:bg-[#323b48] text-white px-2.5 py-1.5 rounded border border-[#3d4756] font-bold">
+                ⏮ 上一幕
+              </button>
+              <button onclick="nextScene()" title="下一幕" class="bg-[#252c36] hover:bg-[#323b48] text-white px-2.5 py-1.5 rounded border border-[#3d4756] font-bold">
+                下一幕 ⏭
+              </button>
+              <button onclick="replayEpisode()" title="重播本集" class="bg-[#252c36] hover:bg-[#323b48] text-slate-200 px-2.5 py-1.5 rounded border border-[#3d4756] font-bold hidden sm:inline-flex items-center gap-1">
+                ↺ 重播
+              </button>
+              <span id="scene-counter" class="font-mono-pixel font-bold text-slate-300 ml-1 bg-[#1e242c] px-2.5 py-1 rounded border border-[#323b48]">
+                Scene 1 / 5
+              </span>
+            </div>
+
+            <!-- Right controls: Speed, SFX, Jump to Sandbox -->
+            <div class="flex items-center gap-1.5 sm:gap-2">
+              <button onclick="cycleSpeed()" id="btn-speed" class="bg-[#252c36] hover:bg-[#323b48] text-[#e6b87d] font-mono-pixel font-bold px-2.5 py-1.5 rounded border border-[#3d4756]">
+                1.0x
+              </button>
+              <button onclick="toggleSfx()" id="btn-sfx" class="bg-[#252c36] hover:bg-[#323b48] text-slate-300 font-bold px-2.5 py-1.5 rounded border border-[#3d4756] flex items-center gap-1">
+                <span id="sfx-icon">🔇</span><span class="hidden sm:inline">8-bit 音效</span>
+              </button>
+              <button onclick="setMode('sandbox')" class="bg-[#9eb892] hover:bg-[#aec7a2] text-[#1a1a1a] font-black px-3 py-1.5 rounded border-2 border-[#111] shadow-[2px_2px_0_#000]">
+                🧪 動手玩模型
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Current Episode Brief Bar -->
+      <div class="mt-3 pixel-box bg-cream-retro p-3.5 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="ep-part-tag" class="text-[11px] font-mono-pixel font-bold bg-[#1a1a1a] text-[#e6b87d] px-2 py-0.5 rounded">PART 1</span>
+            <h2 id="ep-full-title" class="text-base sm:text-lg font-black text-[#1a1a1a]">Ch 2｜供需與市場均衡</h2>
+          </div>
+          <p id="ep-short-desc" class="text-xs sm:text-sm text-slate-700 mt-1 font-medium"></p>
+        </div>
+        <button onclick="setMode('notes')" class="pixel-btn bg-dblue-retro px-3.5 py-1.5 text-xs sm:text-sm font-black shrink-0">
+          📖 查看本集公式與考試陷阱
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== MODE 2: INTERACTIVE SANDBOX ==================== -->
+    <section id="view-sandbox" class="hidden flex-col gap-4">
+      <div class="pixel-grid-stage rounded-xl border-[3px] border-[#111] shadow-[0_12px_36px_rgba(0,0,0,0.45)] p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <span class="font-pixel-tag text-xs bg-[#1a1a1a] text-[#9eb892] px-2.5 py-1 rounded">INTERACTIVE LAB</span>
+            <h2 id="sandbox-title" class="text-xl sm:text-2xl font-black text-white cinema-subtitle mt-1.5">互動實驗室</h2>
+          </div>
+          <button onclick="setMode('video')" class="pixel-btn bg-amber-retro px-3.5 py-1.5 text-xs sm:text-sm font-black">
+            🎬 返回動畫播放
+          </button>
+        </div>
+        <!-- Sandbox Body rendered per episode -->
+        <div id="sandbox-content" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch"></div>
+      </div>
+    </section>
+
+    <!-- ==================== MODE 3: BILINGUAL STUDY NOTES ==================== -->
+    <section id="view-notes" class="hidden flex-col gap-4">
+      <div class="pixel-box bg-cream-retro p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-[#1a1a1a]">
+          <div>
+            <span id="notes-chapter-badge" class="font-mono-pixel text-xs font-bold bg-[#1a1a1a] text-[#e6b87d] px-2.5 py-1 rounded">CHAPTER 2</span>
+            <h2 id="notes-title" class="text-xl sm:text-2xl font-black text-[#1a1a1a] mt-1.5">雙語重點筆記</h2>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="setMode('video')" class="pixel-btn bg-amber-retro px-3 py-1.5 text-xs font-black">🎬 看動畫</button>
+            <button onclick="setMode('sandbox')" class="pixel-btn bg-sage-retro px-3 py-1.5 text-xs font-black">🧪 玩實驗室</button>
+          </div>
+        </div>
+        <div id="notes-content" class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== MODE 4: FULL 17-CHAPTER TOC MAP ==================== -->
+    <section id="view-toc" class="hidden flex-col gap-4">
+      <div class="pixel-box bg-lslate-retro p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b-2 border-[#1a1a1a]">
+          <div>
+            <span class="font-mono-pixel text-xs font-bold bg-[#1a1a1a] text-[#e6b87d] px-2.5 py-1 rounded">TEXTBOOK CURRICULUM MAP</span>
+            <h2 class="text-xl sm:text-2xl font-black text-[#1a1a1a] mt-1.5">
+              全書目錄地圖｜Microeconomics, 6th Edition
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-700 font-medium mt-0.5">
+              David Besanko &amp; Ronald Braeutigam・點選 <span class="bg-amber-retro px-1.5 py-0.5 rounded border border-[#1a1a1a] font-bold">🎬 動畫集</span> 直接播放影片，或點選其他章節查看雙語觀念卡！
+            </p>
+          </div>
+        </div>
+        <div id="toc-grid" class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== CHAPTER CONCEPT MODAL (for non-animated chapters) ==================== -->
+  <div id="chapter-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4 backdrop-blur-xs">
+    <div class="pixel-box bg-cream-retro max-w-xl w-full p-5 max-h-[88vh] overflow-y-auto anim-pop">
+      <div class="flex items-start justify-between gap-2 pb-3 border-b-2 border-[#1a1a1a]">
+        <div>
+          <span id="modal-ch-badge" class="font-mono-pixel text-xs font-bold bg-[#1a1a1a] text-[#e6b87d] px-2 py-0.5 rounded">CHAPTER</span>
+          <h3 id="modal-ch-title" class="text-lg sm:text-xl font-black text-[#1a1a1a] mt-1">Chapter Title</h3>
+          <p id="modal-ch-en" class="text-xs font-mono-pixel text-slate-600 font-bold"></p>
+        </div>
+        <button onclick="closeChapterModal()" class="pixel-btn bg-rose-retro w-8 h-8 font-black text-sm flex items-center justify-center shrink-0">✕</button>
+      </div>
+      <div id="modal-ch-body" class="mt-3 space-y-3 text-sm text-[#1a1a1a]"></div>
+      <div class="mt-5 pt-3 border-t-2 border-[#1a1a1a] flex flex-wrap justify-between items-center gap-2">
+        <button onclick="closeChapterModal()" class="pixel-btn bg-lslate-retro px-4 py-1.5 text-xs font-black">關閉視窗</button>
+        <button id="modal-jump-btn" class="pixel-btn bg-amber-retro px-4 py-1.5 text-xs font-black">🎬 前往相關動畫單元</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT APPLICATION ==================== -->
+  <script>
+    /* =========================================================================
+       1. 8-BIT WEB AUDIO API SOUND EFFECTS (Subtle, zero external URLs)
+       ========================================================================= */
+    let sfxEnabled = false;
+    let audioCtx = null;
+
+    function playBlip(type = 'scene') {
+      if (!sfxEnabled) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'scene') {
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(523.25, now); // C5
+          osc.frequency.setValueAtTime(659.25, now + 0.06); // E5
+          gain.gain.setValueAtTime(0.04, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc.start(now);
+          osc.stop(now + 0.17);
+        } else if (type === 'click') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(440, now);
+          gain.gain.setValueAtTime(0.04, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        } else if (type === 'complete') {
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.08);
+          osc.frequency.setValueAtTime(783.99, now + 0.16);
+          gain.gain.setValueAtTime(0.04, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+          osc.start(now);
+          osc.stop(now + 0.33);
+        }
+      } catch (e) {
+        // Silently ignore audio errors
+      }
+    }
+
+    function toggleSfx() {
+      sfxEnabled = !sfxEnabled;
+      document.getElementById('sfx-icon').textContent = sfxEnabled ? '🔊' : '🔇';
+      const btn = document.getElementById('btn-sfx');
+      btn.classList.toggle('text-[#9eb892]', sfxEnabled);
+      if (sfxEnabled) playBlip('scene');
+    }
+
+    /* =========================================================================
+       2. CUSTOM 16-BIT PIXEL-ART SVG SPRITE LIBRARY (shape-rendering="crispEdges")
+       ========================================================================= */
+    const SPRITES = {
+      consumer: (size = 54) => `
+        <svg width="${size}" height="${size}" viewBox="0 0 16 16" shape-rendering="crispEdges">
+          <!-- Hair -->
+          <rect x="4" y="1" width="8" height="2" fill="#2c2420"/>
+          <rect x="3" y="2" width="10" height="3" fill="#2c2420"/>
+          <!-- Face -->
+          <rect x="4" y="4" width="8" height="5" fill="#fbd1a2"/>
+          <rect x="5" y="6" width="1" height="2" fill="#1a1a1a"/>
+          <rect x="10" y="6" width="1" height="2" fill="#1a1a1a"/>
+          <rect x="4" y="7" width="1" height="1" fill="#e89488"/>
+          <rect x="11" y="7" width="1" height="1" fill="#e89488"/>
+          <!-- Casual Blue Hoodie -->
+          <rect x="3" y="9" width="10" height="4" fill="#4f83b8"/>
+          <rect x="5" y="9" width="6" height="4" fill="#6ca0d6"/>
+          <rect x="2" y="10" width="1" height="3" fill="#fbd1a2"/>
+          <rect x="13" y="10" width="1" height="3" fill="#fbd1a2"/>
+          <!-- Legs -->
+          <rect x="4" y="13" width="3" height="2" fill="#2b3a4a"/>
+          <rect x="9" y="13" width="3" height="2" fill="#2b3a4a"/>
+          <rect x="4" y="15" width="3" height="1" fill="#1a1a1a"/>
+          <rect x="9" y="15" width="3" height="1" fill="#1a1a1a"/>
+        </svg>`,
+
+      consumer2: (size = 54) => `
+        <svg width="${size}" height="${size}" viewBox="0 0 16 16" shape-rendering="crispEdges">
+          <rect x="4" y="1" width="8" height="2" fill="#7c3f2c"/>
+          <rect x="3" y="2" width="10" height="4" fill="#7c3f2c"/>
+          <rect x="4" y="4" width="8" height="5" fill="#fde0c2"/>
+          <rect x="5" y="6" width="1" height="2" fill="#1a1a1a"/>
+          <rect x="10" y="6" width="1" height="2" fill="#1a1a1a"/>
+          <rect x="3" y="9" width="10" height="4" fill="#c96b84"/>
+          <rect x="6" y="9" width="4" height="4" fill="#e899ad"/>
+          <rect x="4" y="13" width="3" height="2" fill="#3a3f4b"/>
+          <rect x="9" y="13" width="3" height="2" fill="#3a3f4b"/>
+          <rect x="4" y="15" width="3" height="1" fill="#1a1a1a"/>
+          <rect x="9" y="15" width="3" height="1" fill="#1a1a1a"/>
+        </svg>`,
+
+      shopkeeper: (size = 54) => `
+        <svg width="${size}" height="${size}" viewBox="0 0 16 16" shape-rendering="crispEdges">
+          <!-- Hair -->
+          <rect x="4" y="1" width="8" height="2" fill="#1e1e24"/>
+          <rect x="3" y="2" width="10" height="2" fill="#1e1e24"/>
+          <!-- Face -->
+          <rect x="4" y="4" width="8" height="5" fill="#fbd1a2"/>
+          <rect x="5" y="6" width="1" height="2" fill="#1a1a1a"/>
+          <rect x="10" y="6" width="1" height="2" fill="#1a1a1a"/>
+          <!-- Suit & Tie / Apron -->
+          <rect x="3" y="9" width="10" height="4" fill="#232830"/>
+          <rect x="6" y="9" width="4" height="4" fill="#f5f5f5"/>
+          <rect x="7" y="9" width="2" height="3" fill="#c94a4a"/>
+          <rect x="2" y="10" width="1" height="3" fill="#232830"/>
+          <rect x="13" y="10" width="1" height="3" fill="#232830"/>
+          <!-- Legs -->
+          <rect x="4" y="13" width="3" height="3" fill="#1a1a1a"/>
+          <rect x="9" y="13" width="3" height="3" fill="#1a1a1a"/>
+        </svg>`,
+
+      monopolist: (size = 56) => `
+        <svg width="${size}" height="${size}" viewBox="0 0 16 16" shape-rendering="crispEdges">
+          <!-- Top Hat -->
+          <rect x="5" y="0" width="6" height="3" fill="#1a1a1a"/>
+          <rect x="5" y="2" width="6" height="1" fill="#e6b87d"/>
+          <rect x="3" y="3" width="10" height="1" fill="#1a1a1a"/>
+          <!-- Face + Sunglasses -->
+          <rect x="4" y="4" width="8" height="5" fill="#f7c89b"/>
+          <rect x="4" y="5" width="3" height="2" fill="#1a1a1a"/>
+          <rect x="9" y="5" width="3" height="2" fill="#1a1a1a"/>
+          <rect x="7" y="5" width="2" height="1" fill="#1a1a1a"/>
+          <rect x="6" y="8" width="4" height="1" fill="#5c3a21"/>
+          <!-- Purple Boss Suit + Gold Chain -->
+          <rect x="3" y="9" width="10" height="4" fill="#4a2b52"/>
+          <rect x="6" y="9" width="4" height="4" fill="#f0ead6"/>
+          <rect x="7" y="10" width="2" height="2" fill="#facc15"/>
+          <!-- Legs -->
+          <rect x="4" y="13" width="3" height="3" fill="#1a1a1a"/>
+          <rect x="9" y="13" width="3" height="3" fill="#1a1a1a"/>
+        </svg>`,
+
+      official: (size = 54) => `
+        <svg width="${size}" height="${size}" viewBox="0 0 16 16" shape-rendering="crispEdges">
+          <!-- Cap / Hair -->
+          <rect x="4" y="1" width="8" height="2" fill="#2c3e50"/>
+          <rect x="7" y="1" width="2" height="1" fill="#facc15"/>
+          <rect x="3" y="3" width="10" height="1" fill="#1a252f"/>
+          <!-- Face -->
+          <rect x="4" y="4" width="8" height="5" fill="#fbd1a2"/>
+          <rect x="5" y="6" width="1" height="2" fill="#1a1a1a"/>
+          <rect x="10" y="6" width="1" height="2" fill="#1a1a1a"/>
+          <!-- Official Navy Suit -->
+          <rect x="3" y="9" width="10" height="4" fill="#2c4a6b"/>
+          <rect x="7" y="9" width="2" height="4" fill="#e6b87d"/>
+          <rect x="4" y="13" width="3" height="3" fill="#1a252f"/>
+          <rect x="9" y="13" width="3" height="3" fill="#1a252f"/>
+        </svg>`,
+
+      worker: (size = 50) => `
+        <svg width="${size}" height="${size}" viewBox="0 0 16 16" shape-rendering="crispEdges">
+          <!-- Yellow Hard Hat -->
+          <rect x="4" y="1" width="8" height="2" fill="#facc15"/>
+          <rect x="3" y="3" width="10" height="1" fill="#ca8a04"/>
+          <!-- Face -->
+          <rect x="4" y="4" width="8" height="5" fill="#fbd1a2"/>
+          <rect x="5" y="6" width="1" height="2" fill="#1a1a1a"/>
+          <rect x="10" y="6" width="1" height="2" fill="#1a1a1a"/>
+          <!-- Overalls -->
+          <rect x="3" y="9" width="10" height="4" fill="#d97706"/>
+          <rect x="5" y="9" width="6" height="4" fill="#3b82f6"/>
+          <rect x="4" y="13" width="3" height="3" fill="#1e3a8a"/>
+          <rect x="9" y="13" width="3" height="3" fill="#1e3a8a"/>
+        </svg>`,
+
+      shop: (size = 64) => `
+        <svg width="${size}" height="${size}" viewBox="0 0 16 16" shape-rendering="crispEdges">
+          <!-- Roof Awning -->
+          <rect x="1" y="2" width="14" height="3" fill="#c94a4a"/>
+          <rect x="3" y="2" width="2" height="3" fill="#f0ead6"/>
+          <rect x="7" y="2" width="2" height="3" fill="#f0ead6"/>
+          <rect x="11" y="2" width="2" height="3" fill="#f0ead6"/>
+          <rect x="1" y="5" width="14" height="1" fill="#1a1a1a"/>
+          <!-- Walls -->
+          <rect x="2" y="6" width="12" height="9" fill="#e6d5b8"/>
+          <rect x="1" y="15" width="14" height="1" fill="#1a1a1a"/>
+          <!-- Window & Door -->
+          <rect x="3" y="8" width="5" height="4" fill="#8faec9"/>
+          <rect x="4" y="9" width="1" height="2" fill="#ffffff"/>
+          <rect x="9" y="8" width="4" height="7" fill="#7c5233"/>
+          <rect x="12" y="11" width="1" height="1" fill="#facc15"/>
+        </svg>`,
+
+      factory: (size = 66) => `
+        <svg width="${size}" height="${size}" viewBox="0 0 16 16" shape-rendering="crispEdges">
+          <!-- Chimneys -->
+          <rect x="2" y="2" width="2" height="5" fill="#475569"/>
+          <rect x="6" y="3" width="2" height="4" fill="#475569"/>
+          <!-- Sawtooth Roof -->
+          <rect x="1" y="7" width="14" height="8" fill="#64748b"/>
+          <rect x="1" y="7" width="14" height="1" fill="#1a1a1a"/>
+          <rect x="1" y="15" width="14" height="1" fill="#1a1a1a"/>
+          <!-- Windows -->
+          <rect x="3" y="9" width="2" height="2" fill="#fde047"/>
+          <rect x="7" y="9" width="2" height="2" fill="#fde047"/>
+          <rect x="11" y="9" width="2" height="2" fill="#fde047"/>
+          <!-- Door -->
+          <rect x="6" y="12" width="4" height="3" fill="#1e293b"/>
+        </svg>`,
+
+      gov: (size = 66) => `
+        <svg width="${size}" height="${size}" viewBox="0 0 16 16" shape-rendering="crispEdges">
+          <!-- Pediment -->
+          <rect x="6" y="1" width="4" height="1" fill="#d4dce3"/>
+          <rect x="4" y="2" width="8" height="1" fill="#d4dce3"/>
+          <rect x="2" y="3" width="12" height="2" fill="#cbd5e1"/>
+          <rect x="1" y="5" width="14" height="1" fill="#1a1a1a"/>
+          <!-- Columns -->
+          <rect x="2" y="6" width="12" height="8" fill="#475569"/>
+          <rect x="3" y="6" width="2" height="8" fill="#f0ead6"/>
+          <rect x="7" y="6" width="2" height="8" fill="#f0ead6"/>
+          <rect x="11" y="6" width="2" height="8" fill="#f0ead6"/>
+          <!-- Base -->
+          <rect x="1" y="14" width="14" height="2" fill="#94a3b8"/>
+        </svg>`,
+
+      cash: (size = 32) => `
+        <svg width="${size}" height="${size}" viewBox="0 0 16 16" shape-rendering="crispEdges">
+          <rect x="1" y="4" width="14" height="8" fill="#1a1a1a"/>
+          <rect x="2" y="5" width="12" height="6" fill="#70b376"/>
+          <rect x="6" y="5" width="4" height="6" fill="#e6b87d"/>
+          <rect x="7" y="7" width="2" height="2" fill="#1a1a1a"/>
+        </svg>`,
+
+      coffee: (size = 32) => `
+        <svg width="${size}" height="${size}" viewBox="0 0 16 16" shape-rendering="crispEdges">
+          <rect x="4" y="2" width="1" height="2" fill="#f0ead6"/>
+          <rect x="8" y="1" width="1" height="3" fill="#f0ead6"/>
+          <rect x="3" y="5" width="8" height="9" fill="#1a1a1a"/>
+          <rect x="4" y="6" width="6" height="7" fill="#f0ead6"/>
+          <rect x="4" y="6" width="6" height="2" fill="#6f4e37"/>
+          <rect x="11" y="7" width="2" height="4" fill="#1a1a1a"/>
+          <rect x="11" y="8" width="1" height="2" fill="#738595"/>
+        </svg>`,
+
+      cake: (size = 32) => `
+        <svg width="${size}" height="${size}" viewBox="0 0 16 16" shape-rendering="crispEdges">
+          <rect x="7" y="2" width="2" height="2" fill="#ef4444"/>
+          <rect x="3" y="5" width="10" height="8" fill="#1a1a1a"/>
+          <rect x="4" y="6" width="8" height="2" fill="#ffffff"/>
+          <rect x="4" y="8" width="8" height="2" fill="#f472b6"/>
+          <rect x="4" y="10" width="8" height="2" fill="#fde68a"/>
+        </svg>`,
+
+      scroll: (size = 32) => `
+        <svg width="${size}" height="${size}" viewBox="0 0 16 16" shape-rendering="crispEdges">
+          <rect x="3" y="2" width="10" height="12" fill="#1a1a1a"/>
+          <rect x="4" y="3" width="8" height="10" fill="#f0ead6"/>
+          <rect x="5" y="5" width="6" height="1" fill="#c94a4a"/>
+          <rect x="5" y="7" width="5" height="1" fill="#475569"/>
+          <rect x="5" y="9" width="6" height="1" fill="#475569"/>
+          <rect x="2" y="2" width="12" height="2" fill="#e6b87d"/>
+          <rect x="2" y="12" width="12" height="2" fill="#e6b87d"/>
+        </svg>`,
+
+      smoke: (size = 30) => `
+        <svg width="${size}" height="${size}" viewBox="0 0 16 16" shape-rendering="crispEdges">
+          <rect x="4" y="6" width="8" height="6" fill="#475569"/>
+          <rect x="6" y="4" width="6" height="6" fill="#64748b"/>
+          <rect x="3" y="7" width="4" height="4" fill="#334155"/>
+        </svg>`,
+
+      robot: (size = 54) => `
+        <svg width="${size}" height="${size}" viewBox="0 0 16 16" shape-rendering="crispEdges">
+          <rect x="7" y="0" width="2" height="2" fill="#facc15"/>
+          <rect x="4" y="2" width="8" height="6" fill="#64748b"/>
+          <rect x="5" y="3" width="6" height="4" fill="#cbd5e1"/>
+          <rect x="6" y="4" width="1" height="2" fill="#0ea5e9"/>
+          <rect x="9" y="4" width="1" height="2" fill="#0ea5e9"/>
+          <rect x="3" y="8" width="10" height="5" fill="#475569"/>
+          <rect x="5" y="9" width="6" height="3" fill="#94a3b8"/>
+          <rect x="6" y="10" width="4" height="1" fill="#22c55e"/>
+          <rect x="4" y="13" width="3" height="3" fill="#1e293b"/>
+          <rect x="9" y="13" width="3" height="3" fill="#1e293b"/>
+        </svg>`,
+
+      adventurer: (size = 54) => `
+        <svg width="${size}" height="${size}" viewBox="0 0 16 16" shape-rendering="crispEdges">
+          <rect x="3" y="1" width="10" height="2" fill="#b45309"/>
+          <rect x="2" y="3" width="12" height="1" fill="#78350f"/>
+          <rect x="4" y="4" width="8" height="5" fill="#fbd1a2"/>
+          <rect x="5" y="6" width="1" height="2" fill="#1a1a1a"/>
+          <rect x="10" y="6" width="1" height="2" fill="#1a1a1a"/>
+          <rect x="6" y="8" width="4" height="1" fill="#dc2626"/>
+          <rect x="3" y="9" width="10" height="4" fill="#dc2626"/>
+          <rect x="6" y="9" width="4" height="4" fill="#facc15"/>
+          <rect x="4" y="13" width="3" height="3" fill="#451a03"/>
+          <rect x="9" y="13" width="3" height="3" fill="#451a03"/>
+        </svg>`,
+
+      house: (size = 66) => `
+        <svg width="${size}" height="${size}" viewBox="0 0 16 16" shape-rendering="crispEdges">
+          <rect x="7" y="1" width="2" height="1" fill="#b91c1c"/>
+          <rect x="5" y="2" width="6" height="1" fill="#b91c1c"/>
+          <rect x="3" y="3" width="10" height="2" fill="#dc2626"/>
+          <rect x="1" y="5" width="14" height="1" fill="#1a1a1a"/>
+          <rect x="2" y="6" width="12" height="9" fill="#f0ead6"/>
+          <rect x="1" y="15" width="14" height="1" fill="#1a1a1a"/>
+          <rect x="4" y="8" width="3" height="3" fill="#60a5fa"/>
+          <rect x="9" y="9" width="3" height="6" fill="#78350f"/>
+          <rect x="11" y="12" width="1" height="1" fill="#facc15"/>
+        </svg>`,
+
+      cloud: (size = 42) => `
+        <svg width="${size}" height="${size}" viewBox="0 0 16 16" shape-rendering="crispEdges">
+          <rect x="4" y="2" width="8" height="4" fill="#334155"/>
+          <rect x="2" y="4" width="12" height="4" fill="#1e293b"/>
+          <rect x="7" y="8" width="2" height="3" fill="#facc15"/>
+          <rect x="6" y="10" width="3" height="2" fill="#facc15"/>
+          <rect x="7" y="12" width="2" height="3" fill="#f59e0b"/>
+        </svg>`,
+
+      coin: (size = 32) => `
+        <svg width="${size}" height="${size}" viewBox="0 0 16 16" shape-rendering="crispEdges">
+          <rect x="5" y="2" width="6" height="12" fill="#1a1a1a"/>
+          <rect x="3" y="4" width="10" height="8" fill="#1a1a1a"/>
+          <rect x="5" y="3" width="6" height="10" fill="#facc15"/>
+          <rect x="4" y="4" width="8" height="8" fill="#facc15"/>
+          <rect x="7" y="5" width="2" height="6" fill="#b45309"/>
+        </svg>`,
+
+      boba: (size = 32) => `
+        <svg width="${size}" height="${size}" viewBox="0 0 16 16" shape-rendering="crispEdges">
+          <rect x="7" y="1" width="2" height="4" fill="#1a1a1a"/>
+          <rect x="4" y="5" width="8" height="9" fill="#1a1a1a"/>
+          <rect x="5" y="6" width="6" height="7" fill="#e6b87d"/>
+          <rect x="5" y="11" width="1" height="1" fill="#1a1a1a"/>
+          <rect x="7" y="12" width="1" height="1" fill="#1a1a1a"/>
+          <rect x="9" y="11" width="1" height="1" fill="#1a1a1a"/>
+        </svg>`
+    };
+
+    /* =========================================================================
+       3. EMBEDDED SVG ECONOMIC DIAGRAMS GENERATOR (for Video Scenes)
+       ========================================================================= */
+    function renderDiagram(type, step = 0) {
+      // Reusable crisp pixel card wrapper for diagrams
+      const wrap = (title, svgInner) => `
+        <div class="pixel-box bg-[#f8f6ee] p-2.5 sm:p-3 w-full max-w-[340px] anim-pop">
+          <div class="flex items-center justify-between border-b-2 border-[#1a1a1a] pb-1 mb-1.5">
+            <span class="text-[11px] font-black text-[#1a1a1a]">${title}</span>
+            <span class="font-mono-pixel text-[10px] font-bold bg-[#1a1a1a] text-[#e6b87d] px-1.5 rounded">GRAPH</span>
+          </div>
+          <svg viewBox="0 0 220 155" class="w-full h-auto block">
+            ${svgInner}
+          </svg>
+        </div>`;
+
+      // Common Axes Helper
+      const axes = (yLbl, xLbl) => `
+        <line x1="28" y1="12" x2="28" y2="132" stroke="#1a1a1a" stroke-width="2.5"/>
+        <line x1="28" y1="132" x2="205" y2="132" stroke="#1a1a1a" stroke-width="2.5"/>
+        <text x="12" y="18" font-size="11" font-weight="800" fill="#1a1a1a">${yLbl}</text>
+        <text x="196" y="146" font-size="11" font-weight="800" fill="#1a1a1a">${xLbl}</text>`;
+
+      if (type === 'sd') {
+        // Ep 1: Supply & Demand
+        let extra = '';
+        if (step === 1) {
+          // Excess Supply (High Price)
+          extra = `
+            <line x1="28" y1="44" x2="170" y2="44" stroke="#dc2626" stroke-width="2" stroke-dasharray="4 3"/>
+            <rect x="74" y="40" width="72" height="8" fill="#fca5a5" opacity="0.8"/>
+            <text x="86" y="36" font-size="10" font-weight="800" fill="#dc2626">超額供給 Surplus</text>
+            <text x="4" y="48" font-size="10" font-weight="800" fill="#dc2626">P₁</text>`;
+        } else if (step === 2) {
+          // Excess Demand (Low Price)
+          extra = `
+            <line x1="28" y1="100" x2="170" y2="100" stroke="#2563eb" stroke-width="2" stroke-dasharray="4 3"/>
+            <rect x="74" y="96" width="72" height="8" fill="#93c5fd" opacity="0.8"/>
+            <text x="84" y="114" font-size="10" font-weight="800" fill="#2563eb">超額需求 Shortage</text>
+            <text x="4" y="104" font-size="10" font-weight="800" fill="#2563eb">P₂</text>`;
+        } else if (step === 3) {
+          // Equilibrium
+          extra = `
+            <line x1="28" y1="72" x2="110" y2="72" stroke="#16a34a" stroke-width="2" stroke-dasharray="3 3"/>
+            <line x1="110" y1="72" x2="110" y2="132" stroke="#16a34a" stroke-width="2" stroke-dasharray="3 3"/>
+            <circle cx="110" cy="72" r="5" fill="#facc15" stroke="#1a1a1a" stroke-width="2"/>
+            <text x="6" y="75" font-size="10" font-weight="800" fill="#16a34a">P*</text>
+            <text x="104" y="146" font-size="10" font-weight="800" fill="#16a34a">Q*</text>
+            <text x="118" y="68" font-size="10" font-weight="800" fill="#15803d">均衡 E*</text>`;
+        } else if (step === 4) {
+          // Demand Shift Right + Elasticity
+          extra = `
+            <line x1="85" y1="22" x2="195" y2="112" stroke="#d97706" stroke-width="3" class="anim-draw"/>
+            <text x="182" y="100" font-size="11" font-weight="800" fill="#d97706">D'</text>
+            <circle cx="128" cy="57" r="5" fill="#facc15" stroke="#1a1a1a" stroke-width="2"/>
+            <text x="136" y="55" font-size="10" font-weight="800" fill="#b45309">P↑ Q↑</text>`;
+        }
+        return wrap('供需均衡模型 (Supply & Demand)', `
+          ${axes('P', 'Q')}
+          <line x1="50" y1="120" x2="170" y2="24" stroke="#16a34a" stroke-width="3" class="anim-draw"/>
+          <text x="172" y="28" font-size="11" font-weight="800" fill="#16a34a">S</text>
+          <line x1="50" y1="24" x2="170" y2="120" stroke="#2563eb" stroke-width="3" class="anim-draw"/>
+          <text x="172" y="124" font-size="11" font-weight="800" fill="#2563eb">D</text>
+          ${extra}
+        `);
+      }
+
+      if (type === 'choice') {
+        // Ep 2: Budget Line & Indifference Curve
+        let extra = '';
+        if (step >= 1) {
+          extra += `<line x1="28" y1="30" x2="176" y2="132" stroke="#1a1a1a" stroke-width="3" class="anim-draw"/>
+            <text x="32" y="28" font-size="9" font-weight="800" fill="#1a1a1a">I/Py</text>
+            <text x="164" y="145" font-size="9" font-weight="800" fill="#1a1a1a">I/Px</text>`;
+        }
+        if (step >= 2) {
+          extra += `<path d="M 48 22 Q 72 95 170 110" fill="none" stroke="#2563eb" stroke-width="2.5" class="anim-draw"/>
+            <text x="172" y="112" font-size="10" font-weight="800" fill="#2563eb">U₁</text>`;
+        }
+        if (step >= 3) {
+          extra += `<path d="M 62 18 Q 92 78 188 94" fill="none" stroke="#16a34a" stroke-width="3" class="anim-draw"/>
+            <text x="188" y="96" font-size="10" font-weight="800" fill="#16a34a">U₂</text>
+            <circle cx="102" cy="81" r="5" fill="#facc15" stroke="#1a1a1a" stroke-width="2"/>
+            <text x="110" y="76" font-size="9.5" font-weight="800" fill="#15803d">MRS = Px/Py</text>`;
+        }
+        if (step === 4) {
+          extra += `<line x1="28" y1="30" x2="200" y2="132" stroke="#d97706" stroke-width="2.5" stroke-dasharray="4 3"/>
+            <text x="150" y="60" font-size="9.5" font-weight="800" fill="#b45309">Px↓ 預算線外旋</text>`;
+        }
+        return wrap('消費者最適選擇 (Budget & IC)', `${axes('蛋糕 Y', '咖啡 X')}${extra}`);
+      }
+
+      if (type === 'seie') {
+        // Ep 3: Substitution & Income Effect + CS
+        let extra = `
+          <line x1="28" y1="32" x2="120" y2="132" stroke="#475569" stroke-width="2.5"/>
+          <path d="M 42 22 Q 65 95 160 112" fill="none" stroke="#2563eb" stroke-width="2.5"/>
+          <circle cx="72" cy="80" r="4.5" fill="#93c5fd" stroke="#1a1a1a" stroke-width="1.8"/>
+          <text x="64" y="72" font-size="10" font-weight="800" fill="#1e40af">A</text>`;
+        if (step >= 1) {
+          extra += `<line x1="28" y1="32" x2="195" y2="132" stroke="#16a34a" stroke-width="2.5" class="anim-draw"/>`;
+        }
+        if (step >= 2) {
+          extra += `<line x1="28" y1="54" x2="155" y2="132" stroke="#d97706" stroke-width="2" stroke-dasharray="4 3"/>
+            <circle cx="102" cy="99" r="4.5" fill="#facc15" stroke="#1a1a1a" stroke-width="1.8"/>
+            <text x="104" y="112" font-size="10" font-weight="800" fill="#b45309">B (替代SE)</text>`;
+        }
+        if (step >= 3) {
+          extra += `<path d="M 65 18 Q 105 72 192 86" fill="none" stroke="#16a34a" stroke-width="2.5" class="anim-draw"/>
+            <circle cx="130" cy="93" r="4.5" fill="#4ade80" stroke="#1a1a1a" stroke-width="1.8"/>
+            <text x="134" y="88" font-size="10" font-weight="800" fill="#15803d">C (所得IE)</text>`;
+        }
+        if (step === 4) {
+          return wrap('消費者剩餘 (Consumer Surplus)', `
+            ${axes('P', 'Q')}
+            <polygon points="28,28 118,86 28,86" fill="#9eb892" opacity="0.7"/>
+            <line x1="28" y1="28" x2="180" y2="126" stroke="#2563eb" stroke-width="3"/>
+            <line x1="28" y1="86" x2="170" y2="86" stroke="#1a1a1a" stroke-width="2" stroke-dasharray="4 3"/>
+            <text x="42" y="72" font-size="11" font-weight="900" fill="#14532d">CS 消費者剩餘</text>
+            <text x="6" y="90" font-size="10" font-weight="800" fill="#1a1a1a">P*</text>
+          `);
+        }
+        return wrap('替代效果 vs 所得效果 (SE & IE)', `${axes('Y', 'X')}${extra}`);
+      }
+
+      if (type === 'cost') {
+        // Ep 4: Production & Cost Curves
+        if (step <= 1) {
+          return wrap('邊際產量遞減 (Diminishing MP_L)', `
+            ${axes('Q', 'L')}
+            <path d="M 28 132 Q 70 40 165 36 T 198 50" fill="none" stroke="#16a34a" stroke-width="3" class="anim-draw"/>
+            <text x="152" y="28" font-size="10" font-weight="800" fill="#15803d">總產量 TP</text>
+            ${step === 1 ? `<circle cx="115" cy="54" r="5" fill="#facc15" stroke="#1a1a1a" stroke-width="2"/><text x="90" y="74" font-size="9.5" font-weight="800" fill="#b45309">斜率(MP_L)變平緩</text>` : ''}
+          `);
+        }
+        if (step === 2) {
+          return wrap('成本極小化 (Isoquant & Isocost)', `
+            ${axes('資本 K', '勞動 L')}
+            <line x1="28" y1="32" x2="175" y2="132" stroke="#1a1a1a" stroke-width="2.5"/>
+            <path d="M 52 22 Q 82 88 182 104" fill="none" stroke="#2563eb" stroke-width="3" class="anim-draw"/>
+            <circle cx="96" cy="78" r="5" fill="#facc15" stroke="#1a1a1a" stroke-width="2"/>
+            <text x="104" y="72" font-size="9.5" font-weight="800" fill="#1e40af">MRTS = w / r</text>
+          `);
+        }
+        return wrap('短期成本曲線 (MC, AC, AVC)', `
+          ${axes('$', 'Q')}
+          <path d="M 45 40 Q 95 108 185 52" fill="none" stroke="#2563eb" stroke-width="2.8" class="anim-draw"/>
+          <text x="186" y="54" font-size="10" font-weight="800" fill="#2563eb">AC</text>
+          <path d="M 48 82 Q 92 122 180 78" fill="none" stroke="#64748b" stroke-width="2.2" stroke-dasharray="4 2"/>
+          <text x="182" y="82" font-size="9.5" font-weight="800" fill="#475569">AVC</text>
+          <path d="M 45 110 Q 85 115 152 22" fill="none" stroke="#dc2626" stroke-width="3" class="anim-draw"/>
+          <text x="155" y="26" font-size="10" font-weight="800" fill="#dc2626">MC</text>
+          ${step >= 3 ? `<circle cx="107" cy="76" r="5" fill="#facc15" stroke="#1a1a1a" stroke-width="2"/><text x="64" y="34" font-size="9.5" font-weight="800" fill="#dc2626">MC 穿過 AC 最低點!</text>` : ''}
+        `);
+      }
+
+      if (type === 'tax') {
+        // Ep 5: Perfect Competition, Tax & DWL
+        let extra = '';
+        if (step === 1) {
+          extra = `<circle cx="114" cy="74" r="5" fill="#facc15" stroke="#1a1a1a" stroke-width="2"/>
+            <text x="122" y="70" font-size="10" font-weight="800" fill="#15803d">P = MC (效率極大)</text>`;
+        } else if (step >= 2) {
+          extra = `
+            <polygon points="82,48 114,74 82,99" fill="#ef4444" opacity="0.72" class="anim-pop"/>
+            <rect x="28" y="48" width="54" height="51" fill="#e6b87d" opacity="0.65"/>
+            <line x1="82" y1="48" x2="82" y2="132" stroke="#1a1a1a" stroke-width="2" stroke-dasharray="3 2"/>
+            <text x="34" y="77" font-size="10" font-weight="900" fill="#78350f">稅收 Tax</text>
+            <text x="86" y="77" font-size="10" font-weight="900" fill="#7f1d1d">DWL</text>
+            <text x="4" y="52" font-size="9" font-weight="800" fill="#dc2626">Pb</text>
+            <text x="4" y="102" font-size="9" font-weight="800" fill="#16a34a">Ps</text>`;
+        }
+        return wrap('從量稅與無謂損失 (Tax & DWL)', `
+          ${axes('P', 'Q')}
+          <line x1="42" y1="126" x2="178" y2="24" stroke="#16a34a" stroke-width="3"/>
+          <text x="180" y="28" font-size="10" font-weight="800" fill="#16a34a">S</text>
+          <line x1="42" y1="20" x2="178" y2="122" stroke="#2563eb" stroke-width="3"/>
+          <text x="180" y="126" font-size="10" font-weight="800" fill="#2563eb">D</text>
+          ${extra}
+        `);
+      }
+
+      if (type === 'monopoly') {
+        // Ep 6: Monopoly MR=MC & DWL
+        return wrap('獨占定價與 DWL (Monopoly)', `
+          ${axes('P', 'Q')}
+          <!-- DWL Triangle -->
+          ${step >= 2 ? `<polygon points="88,52 130,86 88,86" fill="#ef4444" opacity="0.75" class="anim-pop"/><text x="95" y="79" font-size="9.5" font-weight="900" fill="#7f1d1d">DWL</text>` : ''}
+          <!-- Demand & MR -->
+          <line x1="28" y1="18" x2="190" y2="124" stroke="#2563eb" stroke-width="3"/>
+          <text x="190" y="124" font-size="10" font-weight="800" fill="#2563eb">D</text>
+          <line x1="28" y1="18" x2="115" y2="132" stroke="#9333ea" stroke-width="2.5" stroke-dasharray="4 2"/>
+          <text x="115" y="128" font-size="10" font-weight="800" fill="#9333ea">MR</text>
+          <!-- MC -->
+          <line x1="28" y1="86" x2="195" y2="86" stroke="#16a34a" stroke-width="2.8"/>
+          <text x="180" y="80" font-size="10" font-weight="800" fill="#16a34a">MC</text>
+          ${step >= 1 ? `
+            <line x1="88" y1="52" x2="88" y2="132" stroke="#1a1a1a" stroke-width="2" stroke-dasharray="3 2"/>
+            <line x1="28" y1="52" x2="88" y2="52" stroke="#1a1a1a" stroke-width="2" stroke-dasharray="3 2"/>
+            <circle cx="88" cy="86" r="4" fill="#9333ea" stroke="#1a1a1a" stroke-width="1.5"/>
+            <circle cx="88" cy="52" r="5" fill="#facc15" stroke="#1a1a1a" stroke-width="2"/>
+            <text x="4" y="56" font-size="10" font-weight="800" fill="#b45309">Pm</text>
+            <text x="80" y="146" font-size="10" font-weight="800" fill="#1a1a1a">Qm</text>
+          ` : ''}
+        `);
+      }
+
+      if (type === 'game') {
+        // Ep 7: 2x2 Payoff Matrix inside a pixel card
+        const hl = (cell) => {
+          if (step === 1 && cell === 'hh') return 'bg-[#9eb892]';
+          if (step === 2 && (cell === 'lh' || cell === 'hl')) return 'bg-[#e6b87d]';
+          if (step >= 3 && cell === 'll') return 'bg-[#facc15] ring-2 ring-[#dc2626]';
+          return 'bg-white';
+        };
+        return `
+          <div class="pixel-box bg-[#f8f6ee] p-3 w-full max-w-[330px] anim-pop">
+            <div class="flex items-center justify-between border-b-2 border-[#1a1a1a] pb-1 mb-2">
+              <span class="text-[11px] font-black text-[#1a1a1a]">報償矩陣 (Payoff Matrix)</span>
+              <span class="font-mono-pixel text-[10px] font-bold bg-[#1a1a1a] text-[#e6b87d] px-1.5 rounded">A店, B店</span>
+            </div>
+            <table class="w-full text-center border-collapse text-xs font-bold">
+              <thead>
+                <tr>
+                  <th class="p-1.5"></th>
+                  <th class="p-1.5 bg-[#d4dce3] border-2 border-[#1a1a1a]">B：高價</th>
+                  <th class="p-1.5 bg-[#d4dce3] border-2 border-[#1a1a1a]">B：降價</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="p-1.5 bg-[#d4dce3] border-2 border-[#1a1a1a]">A：高價</td>
+                  <td class="p-2 border-2 border-[#1a1a1a] font-mono-pixel ${hl('hh')}">(10, 10)</td>
+                  <td class="p-2 border-2 border-[#1a1a1a] font-mono-pixel ${hl('hl')}">(2, 14)</td>
+                </tr>
+                <tr>
+                  <td class="p-1.5 bg-[#d4dce3] border-2 border-[#1a1a1a]">A：降價</td>
+                  <td class="p-2 border-2 border-[#1a1a1a] font-mono-pixel ${hl('lh')}">(14, 2)</td>
+                  <td class="p-2 border-2 border-[#1a1a1a] font-mono-pixel ${hl('ll')}">(5, 5)${step >= 3 ? ' ★NE' : ''}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>`;
+      }
+
+      if (type === 'ext') {
+        // Ep 8: Negative Externality MSC vs MPC
+        return wrap('負外部性與皮古稅 (MSC vs MPC)', `
+          ${axes('P', 'Q')}
+          <!-- Demand MSB -->
+          <line x1="38" y1="22" x2="185" y2="126" stroke="#2563eb" stroke-width="3"/>
+          <text x="168" y="124" font-size="9.5" font-weight="800" fill="#2563eb">D=MSB</text>
+          <!-- MPC -->
+          <line x1="42" y1="124" x2="185" y2="48" stroke="#16a34a" stroke-width="3"/>
+          <text x="165" y="68" font-size="9.5" font-weight="800" fill="#16a34a">MPC</text>
+          ${step >= 1 ? `
+            <!-- MSC -->
+            <line x1="42" y1="90" x2="185" y2="14" stroke="#dc2626" stroke-width="3" class="anim-draw"/>
+            <text x="155" y="18" font-size="9.5" font-weight="800" fill="#dc2626">MSC=MPC+MEC</text>
+          ` : ''}
+          ${step === 2 ? `
+            <polygon points="103,64 134,88 134,42" fill="#ef4444" opacity="0.7" class="anim-pop"/>
+            <text x="112" y="64" font-size="9" font-weight="900" fill="#7f1d1d">DWL</text>
+          ` : ''}
+          ${step >= 3 ? `
+            <circle cx="103" cy="64" r="5" fill="#facc15" stroke="#1a1a1a" stroke-width="2"/>
+            <text x="58" y="54" font-size="9.5" font-weight="900" fill="#15803d">皮古稅 t = MEC</text>
+            <text x="96" y="146" font-size="9.5" font-weight="800" fill="#15803d">Q*</text>
+          ` : ''}
+        `);
+      }
+
+      if (type === 'oligopoly') {
+        // Ep 7 (Ch 13): Cournot Reaction Curves & Bertrand Price War
+        if (step <= 2) {
+          return wrap('古諾反應函數 (Cournot Reaction Curves)', `
+            ${axes('Q₂', 'Q₁')}
+            <!-- R1(Q2): Q1 = (a-c)/2 - 0.5*Q2 -->
+            <line x1="28" y1="22" x2="112" y2="132" stroke="#2563eb" stroke-width="3" class="anim-draw"/>
+            <text x="115" y="128" font-size="10" font-weight="800" fill="#2563eb">R₁(Q₂)</text>
+            ${step >= 1 ? `
+              <!-- R2(Q1): Q2 = (a-c)/2 - 0.5*Q1 -->
+              <line x1="28" y1="68" x2="188" y2="132" stroke="#dc2626" stroke-width="3" class="anim-draw"/>
+              <text x="165" y="118" font-size="10" font-weight="800" fill="#dc2626">R₂(Q₁)</text>
+            ` : ''}
+            ${step === 2 ? `
+              <line x1="28" y1="88" x2="78" y2="88" stroke="#16a34a" stroke-width="1.8" stroke-dasharray="3 2"/>
+              <line x1="78" y1="88" x2="78" y2="132" stroke="#16a34a" stroke-width="1.8" stroke-dasharray="3 2"/>
+              <circle cx="78" cy="88" r="5.5" fill="#facc15" stroke="#1a1a1a" stroke-width="2"/>
+              <text x="86" y="84" font-size="9.5" font-weight="900" fill="#15803d">Cournot E*</text>
+              <text x="71" y="146" font-size="9.5" font-weight="800" fill="#15803d">Q₁*</text>
+              <text x="5" y="92" font-size="9.5" font-weight="800" fill="#15803d">Q₂*</text>
+            ` : ''}
+          `);
+        }
+        if (step === 3) {
+          return wrap('貝特蘭削價戰 (Bertrand Paradox)', `
+            ${axes('P', '輪次')}
+            <line x1="28" y1="108" x2="195" y2="108" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="4 3"/>
+            <text x="155" y="102" font-size="9.5" font-weight="900" fill="#dc2626">P = MC (利潤=0)</text>
+            <polyline points="42,26 84,54 126,82 168,108" fill="none" stroke="#2563eb" stroke-width="3" class="anim-draw"/>
+            <circle cx="42" cy="26" r="4" fill="#facc15" stroke="#1a1a1a" stroke-width="1.5"/>
+            <circle cx="84" cy="54" r="4" fill="#facc15" stroke="#1a1a1a" stroke-width="1.5"/>
+            <circle cx="126" cy="82" r="4" fill="#facc15" stroke="#1a1a1a" stroke-width="1.5"/>
+            <circle cx="168" cy="108" r="5" fill="#ef4444" stroke="#1a1a1a" stroke-width="2"/>
+            <text x="48" y="28" font-size="9" font-weight="800">$100 → $80 → $50 → MC</text>
+          `);
+        }
+        return wrap('市場結構比較 (PC vs Cournot vs Monopoly)', `
+          ${axes('指標', '結構')}
+          <rect x="44" y="92" width="32" height="40" fill="#9eb892" stroke="#1a1a1a" stroke-width="2"/>
+          <rect x="98" y="64" width="32" height="68" fill="#e6b87d" stroke="#1a1a1a" stroke-width="2"/>
+          <rect x="152" y="32" width="32" height="100" fill="#c98fa3" stroke="#1a1a1a" stroke-width="2"/>
+          <text x="46" y="86" font-size="9" font-weight="800">P_PC</text>
+          <text x="98" y="58" font-size="9" font-weight="800">P_C</text>
+          <text x="154" y="26" font-size="9" font-weight="800">P_M</text>
+          <text x="40" y="146" font-size="8.5" font-weight="800">完全競爭</text>
+          <text x="95" y="146" font-size="8.5" font-weight="800">Cournot</text>
+          <text x="158" y="146" font-size="8.5" font-weight="800">獨占</text>
+        `);
+      }
+
+      if (type === 'risk') {
+        // Ep 9 (Ch 15): Concave Utility, 3 Risk Attitudes, Chord with CE & RP
+        if (step === 2) {
+          return wrap('三種風險態度 (Risk Attitudes)', `
+            ${axes('U(I)', 'I')}
+            <path d="M 28 132 Q 70 36 192 26" fill="none" stroke="#2563eb" stroke-width="3" class="anim-draw"/>
+            <text x="140" y="22" font-size="9" font-weight="800" fill="#2563eb">風險趨避 (凹)</text>
+            <line x1="28" y1="132" x2="192" y2="26" stroke="#16a34a" stroke-width="2.5" stroke-dasharray="4 3"/>
+            <text x="128" y="72" font-size="9" font-weight="800" fill="#16a34a">風險中立 (直)</text>
+            <path d="M 28 132 Q 150 120 192 26" fill="none" stroke="#dc2626" stroke-width="3" class="anim-draw"/>
+            <text x="132" y="122" font-size="9" font-weight="800" fill="#dc2626">風險愛好 (凸)</text>
+          `);
+        }
+        return wrap('凹型效用函數與風險溢酬 (U(I), CE, RP)', `
+          ${axes('U(I)', '財富 I')}
+          <!-- Concave Utility Curve -->
+          <path d="M 28 132 Q 66 38 192 24" fill="none" stroke="#2563eb" stroke-width="3" class="anim-draw"/>
+          ${step >= 1 ? `
+            <!-- Chord from (28,132) to (192,24) -->
+            <line x1="28" y1="132" x2="192" y2="24" stroke="#64748b" stroke-width="2" stroke-dasharray="4 3"/>
+            <!-- EV vertical at x=110: curve y≈52, chord y=78 -->
+            <line x1="110" y1="52" x2="110" y2="132" stroke="#16a34a" stroke-width="2" stroke-dasharray="3 2"/>
+            <circle cx="110" cy="52" r="4.5" fill="#4ade80" stroke="#1a1a1a" stroke-width="1.8"/>
+            <circle cx="110" cy="78" r="4.5" fill="#facc15" stroke="#1a1a1a" stroke-width="1.8"/>
+            <text x="115" y="48" font-size="9" font-weight="800" fill="#15803d">U(EV)</text>
+            <text x="116" y="84" font-size="9" font-weight="800" fill="#b45309">EU</text>
+            <text x="102" y="146" font-size="9" font-weight="800" fill="#15803d">EV</text>
+          ` : ''}
+          ${step >= 3 ? `
+            <!-- CE horizontal from (110,78) left to curve x≈70 -->
+            <line x1="70" y1="78" x2="110" y2="78" stroke="#dc2626" stroke-width="2.5"/>
+            <line x1="70" y1="78" x2="70" y2="132" stroke="#dc2626" stroke-width="2" stroke-dasharray="3 2"/>
+            <circle cx="70" cy="78" r="4.5" fill="#f87171" stroke="#1a1a1a" stroke-width="1.8"/>
+            <text x="62" y="146" font-size="9" font-weight="900" fill="#dc2626">CE</text>
+            <rect x="70" y="122" width="40" height="8" fill="#fca5a5" opacity="0.9"/>
+            <text x="80" y="118" font-size="9.5" font-weight="900" fill="#b91c1c">RP</text>
+          ` : ''}
+        `);
+      }
+
+      return '';
+    }
+
+    /* =========================================================================
+       4. 8 FULL MULTI-SCENE ANIMATED EPISODES DATA
+       ========================================================================= */
+    const EPISODES = [
+      {
+        id: 'ep1',
+        chapterNum: 2,
+        partTag: 'PART 1｜導論',
+        shortTitle: 'Ch 2 供需與均衡',
+        fullTitle: 'Ch 2｜供需與市場均衡 (Demand, Supply & Equilibrium)',
+        desc: '從一杯咖啡的定價出發，看懂超額供給、超額需求、市場均衡點與需求價格彈性。',
+        concepts: ['需求與供給', '超額供給', '超額需求', '市場均衡 P*', '需求彈性 Ed'],
+        scenes: [
+          {
+            conceptIdx: 0,
+            duration: 5200,
+            subtitle: '假設你經營一家像素咖啡店，每天面對許多愛喝咖啡的顧客，該怎麼定價呢？(Demand & Supply)',
+            render: () => `
+              <div class="flex flex-col md:flex-row items-center justify-center gap-6 w-full max-w-4xl">
+                <div class="flex items-end gap-4">
+                  <div class="flex flex-col items-center anim-walk-left">
+                    <div class="speech-bubble mb-2">今天想喝拿鐵！</div>
+                    <div class="anim-bounce">${SPRITES.consumer(62)}</div>
+                    <span class="mt-1 text-xs font-black bg-dblue-retro px-2 py-0.5 pixel-box-sm">消費者 (Demand)</span>
+                  </div>
+                  <div class="flex flex-col items-center">
+                    <div class="anim-fly-r">${SPRITES.cash(32)}</div>
+                    <div class="anim-fly-l mt-1">${SPRITES.coffee(32)}</div>
+                  </div>
+                  <div class="flex flex-col items-center anim-walk-right">
+                    <div class="speech-bubble mb-2">歡迎光臨！一杯多少好呢？</div>
+                    <div class="flex items-end gap-1">
+                      <div class="anim-bounce">${SPRITES.shopkeeper(58)}</div>
+                      <div>${SPRITES.shop(70)}</div>
+                    </div>
+                    <span class="mt-1 text-xs font-black bg-sage-retro px-2 py-0.5 pixel-box-sm">咖啡店 (Supply)</span>
+                  </div>
+                </div>
+                ${renderDiagram('sd', 0)}
+              </div>`
+          },
+          {
+            conceptIdx: 1,
+            duration: 5500,
+            subtitle: '如果定價太高（P₁ = $150），老闆很想多賣，但顧客嫌貴不買，形成「超額供給」(Excess Supply / Surplus)！',
+            render: () => `
+              <div class="flex flex-col md:flex-row items-center justify-center gap-6 w-full max-w-4xl">
+                <div class="pixel-box bg-rose-retro p-4 flex flex-col items-center gap-2 anim-pop">
+                  <div class="font-mono-pixel text-sm font-black bg-[#1a1a1a] text-white px-3 py-1 rounded">定價 P₁ = $150 (過高!)</div>
+                  <div class="flex items-end gap-5 mt-2">
+                    <div class="flex flex-col items-center">
+                      <div class="speech-bubble mb-2">太貴了買不下手...</div>
+                      ${SPRITES.consumer(54)}
+                      <span class="text-xs font-bold mt-1">Qd = 20 杯</span>
+                    </div>
+                    <div class="flex flex-col items-center">
+                      <div class="speech-bubble mb-2">堆了一堆賣不掉！</div>
+                      <div class="flex items-center gap-1">${SPRITES.coffee(28)}${SPRITES.coffee(28)}${SPRITES.shopkeeper(54)}</div>
+                      <span class="text-xs font-bold mt-1">Qs = 80 杯</span>
+                    </div>
+                  </div>
+                  <div class="text-xs font-black bg-white px-2.5 py-1 rounded border-2 border-[#1a1a1a]">
+                    Qs > Qd → 迫使店家降價出清 (Price ↓)
+                  </div>
+                </div>
+                ${renderDiagram('sd', 1)}
+              </div>`
+          },
+          {
+            conceptIdx: 2,
+            duration: 5500,
+            subtitle: '相反地，若定價太低（P₂ = $50），店外大排長龍卻供不應求，出現「超額需求」(Excess Demand / Shortage)！',
+            render: () => `
+              <div class="flex flex-col md:flex-row items-center justify-center gap-6 w-full max-w-4xl">
+                <div class="pixel-box bg-dblue-retro p-4 flex flex-col items-center gap-2 anim-pop">
+                  <div class="font-mono-pixel text-sm font-black bg-[#1a1a1a] text-white px-3 py-1 rounded">定價 P₂ = $50 (過低!)</div>
+                  <div class="flex items-end gap-3 mt-2">
+                    <div class="flex flex-col items-center">
+                      <div class="speech-bubble mb-2">排好久！我願意多付點！</div>
+                      <div class="flex -space-x-2 anim-bounce">
+                        ${SPRITES.consumer(48)}${SPRITES.consumer2(48)}${SPRITES.consumer(48)}
+                      </div>
+                      <span class="text-xs font-bold mt-1">Qd = 90 杯</span>
+                    </div>
+                    <div class="flex flex-col items-center">
+                      <div class="speech-bubble mb-2">豆子不夠啦！</div>
+                      ${SPRITES.shopkeeper(52)}
+                      <span class="text-xs font-bold mt-1">Qs = 30 杯</span>
+                    </div>
+                  </div>
+                  <div class="text-xs font-black bg-white px-2.5 py-1 rounded border-2 border-[#1a1a1a]">
+                    Qd > Qs → 價格自然被推升 (Price ↑)
+                  </div>
+                </div>
+                ${renderDiagram('sd', 2)}
+              </div>`
+          },
+          {
+            conceptIdx: 3,
+            duration: 5500,
+            subtitle: '當價格調整到 P* = $100 時，買家想買的量剛好等於賣家想賣的量，這就是「市場均衡」(Market Equilibrium)！',
+            render: () => `
+              <div class="flex flex-col md:flex-row items-center justify-center gap-6 w-full max-w-4xl">
+                <div class="pixel-box bg-sage-retro p-4 flex flex-col items-center gap-2 bracket-highlight anim-pop">
+                  <div class="font-mono-pixel text-sm font-black bg-[#1a1a1a] text-[#facc15] px-3 py-1 rounded">★ 均衡價格 P* = $100</div>
+                  <div class="flex items-center gap-4 mt-2">
+                    <div class="anim-bounce">${SPRITES.consumer(54)}</div>
+                    <div class="flex flex-col items-center">
+                      <div class="speech-bubble mb-1">成交！雙贏！</div>
+                      <div class="flex gap-1">${SPRITES.cash(28)}${SPRITES.coffee(28)}</div>
+                    </div>
+                    <div class="anim-bounce">${SPRITES.shopkeeper(54)}</div>
+                  </div>
+                  <div class="text-xs font-black bg-cream-retro px-3 py-1 rounded border-2 border-[#1a1a1a]">
+                    Qd = Qs = 50 杯（市場結清 Market Clearing）
+                  </div>
+                </div>
+                ${renderDiagram('sd', 3)}
+              </div>`
+          },
+          {
+            conceptIdx: 4,
+            duration: 5800,
+            subtitle: '若網紅打卡讓需求整條右移 (Demand Shift)，新均衡 P* 與 Q* 皆上升；而漲價後顧客流失多少，就取決於「需求價格彈性」(Ed)！',
+            render: () => `
+              <div class="flex flex-col md:flex-row items-center justify-center gap-6 w-full max-w-4xl">
+                <div class="pixel-box bg-amber-retro p-4 flex flex-col items-center gap-2 anim-pop max-w-[310px]">
+                  <div class="font-mono-pixel text-xs font-black bg-[#1a1a1a] text-white px-2.5 py-1 rounded">需求價格彈性 Price Elasticity</div>
+                  <div class="bg-white border-2 border-[#1a1a1a] rounded px-3 py-2 font-mono-pixel text-sm font-black">
+                    E_d = (%ΔQ_d) / (%ΔP)
+                  </div>
+                  <div class="grid grid-cols-2 gap-2 w-full text-xs font-bold">
+                    <div class="bg-cream-retro p-2 rounded border-2 border-[#1a1a1a]">
+                      <div class="text-[#dc2626] font-black">|Ed| &gt; 1 彈性大</div>
+                      <div class="text-[11px] mt-0.5">替代品多，漲價反而總收益 TR↓</div>
+                    </div>
+                    <div class="bg-cream-retro p-2 rounded border-2 border-[#1a1a1a]">
+                      <div class="text-[#15803d] font-black">|Ed| &lt; 1 彈性小</div>
+                      <div class="text-[11px] mt-0.5">必需品，漲價會讓總收益 TR↑</div>
+                    </div>
+                  </div>
+                </div>
+                ${renderDiagram('sd', 4)}
+              </div>`
+          }
+        ],
+        notes: {
+          terms: [
+            ['Market Equilibrium', '市場均衡：Qd = Qs，市場結清無超額供需的狀態。'],
+            ['Change in Quantity Demanded', '需求量變動：僅因商品本身價格變動，沿著需求線「點移動」。'],
+            ['Change in Demand', '需求變動：因所得、偏好、替代品價格等外生變數改變，整條線「平移」。'],
+            ['Price Elasticity of Demand (Ed)', '需求價格彈性：衡量價格變動 1% 時，需求量變動的百分比。']
+          ],
+          formulas: [
+            '市場均衡條件：Q_d(P*) = Q_s(P*)',
+            '需求點彈性：E_d = (ΔQ / ΔP) × (P / Q)',
+            '總收益與彈性關係：|Ed| > 1 降價增收；|Ed| < 1 漲價增收'
+          ],
+          traps: [
+            '混淆「需求量變動」與「需求變動」：咖啡自身漲價不會讓咖啡需求線左移，只會沿線向左上移動！',
+            '線性需求曲線的「斜率固定」，但「彈性不固定」：上半段彈性大 (|Ed|>1)，中點 |Ed|=1，下半段彈性小 (|Ed|<1)。'
+          ]
+        }
+      },
+
+      {
+        id: 'ep2',
+        chapterNum: 4,
+        partTag: 'PART 2｜消費者理論',
+        shortTitle: 'Ch 4 消費者選擇',
+        fullTitle: 'Ch 4｜消費者選擇與最適決策 (Consumer Choice & Budget Constraint)',
+        desc: '口袋預算有限，該怎麼分配在咖啡與蛋糕上，才能買到最高滿足感（效用極大化）？',
+        concepts: ['預算限制線', '預算線斜率', '無異曲線 IC', '最適切點 MRS=Px/Py', '價格變動'],
+        scenes: [
+          {
+            conceptIdx: 0,
+            duration: 5200,
+            subtitle: '像素大學生小安這個月有 $1,000 零用錢 (Income I)，想全花在咖啡 (X) 與蛋糕 (Y) 上！',
+            render: () => `
+              <div class="flex flex-col md:flex-row items-center justify-center gap-6 w-full max-w-4xl">
+                <div class="pixel-box bg-cream-retro p-4 flex flex-col items-center gap-2 anim-pop">
+                  <div class="speech-bubble">預算 I = $1,000，怎麼買最划算？</div>
+                  <div class="flex items-center gap-4 my-1">
+                    <div class="anim-bounce">${SPRITES.consumer(62)}</div>
+                    <div class="flex flex-col gap-1.5 text-xs font-black">
+                      <div class="flex items-center gap-1.5 bg-amber-retro px-2.5 py-1 rounded border-2 border-[#1a1a1a]">
+                        ${SPRITES.coffee(24)} 咖啡 Px = $100
+                      </div>
+                      <div class="flex items-center gap-1.5 bg-rose-retro px-2.5 py-1 rounded border-2 border-[#1a1a1a]">
+                        ${SPRITES.cake(24)} 蛋糕 Py = $200
+                      </div>
+                    </div>
+                  </div>
+                  <div class="font-mono-pixel text-xs font-black bg-[#1a1a1a] text-[#e6b87d] px-3 py-1 rounded">
+                    預算限制：100X + 200Y ≤ 1000
+                  </div>
+                </div>
+                ${renderDiagram('choice', 1)}
+              </div>`
+          },
+          {
+            conceptIdx: 1,
+            duration: 5200,
+            subtitle: '預算線斜率 = -Px / Py = -0.5，代表在市場上多買 1 杯咖啡，必須放棄 0.5 塊蛋糕（機會成本）。',
+            render: () => `
+              <div class="flex flex-col md:flex-row items-center justify-center gap-6 w-full max-w-4xl">
+                <div class="pixel-box bg-amber-retro p-4 flex flex-col items-center gap-2 anim-pop max-w-[300px]">
+                  <span class="font-mono-pixel text-xs font-black bg-[#1a1a1a] text-white px-2.5 py-1 rounded">市場交換比率 Slope</span>
+                  <div class="bg-white border-2 border-[#1a1a1a] rounded px-4 py-2 font-mono-pixel text-base font-black">
+                    Slope = - P_x / P_y
+                  </div>
+                  <p class="text-xs font-bold text-center leading-relaxed">
+                    全買咖啡最多買 <b>I / Px = 10 杯</b><br/>
+                    全買蛋糕最多買 <b>I / Py = 5 塊</b>
+                  </p>
+                </div>
+                ${renderDiagram('choice', 1)}
+              </div>`
+          },
+          {
+            conceptIdx: 2,
+            duration: 5400,
+            subtitle: '「無異曲線」(Indifference Curve) 代表帶給小安相同滿足感的組合；越往右上方的曲線，效用越高 (U₂ > U₁)！',
+            render: () => `
+              <div class="flex flex-col md:flex-row items-center justify-center gap-6 w-full max-w-4xl">
+                <div class="pixel-box bg-dblue-retro p-4 flex flex-col items-center gap-2 anim-pop max-w-[300px]">
+                  <div class="flex items-center gap-2">
+                    <div class="anim-bounce">${SPRITES.consumer(50)}</div>
+                    <div class="speech-bubble">只要在同一條 IC 上都一樣開心！</div>
+                  </div>
+                  <div class="bg-cream-retro p-2.5 rounded border-2 border-[#1a1a1a] text-xs font-bold">
+                    無異曲線的斜率絕對值稱為<b>邊際替代率 (MRS)</b>：<br/>
+                    <span class="font-mono-pixel text-[#1d4ed8]">MRS_x,y = MU_x / MU_y</span>
+                  </div>
+                </div>
+                ${renderDiagram('choice', 2)}
+              </div>`
+          },
+          {
+            conceptIdx: 3,
+            duration: 5800,
+            subtitle: '在預算線內能碰到的最高無異曲線，就是「相切點」：主觀願付率 MRS 等於市場價格比 Px/Py！',
+            render: () => `
+              <div class="flex flex-col md:flex-row items-center justify-center gap-6 w-full max-w-4xl">
+                <div class="pixel-box bg-sage-retro p-4 flex flex-col items-center gap-2 bracket-highlight anim-pop max-w-[310px]">
+                  <span class="font-mono-pixel text-xs font-black bg-[#1a1a1a] text-[#facc15] px-2.5 py-1 rounded">★ 內解最適條件 (Interior Optimum)</span>
+                  <div class="bg-white border-2 border-[#1a1a1a] rounded px-3 py-2 font-mono-pixel text-sm font-black">
+                    MRS = MU_x / MU_y = P_x / P_y
+                  </div>
+                  <div class="text-xs font-black bg-cream-retro px-2.5 py-1.5 rounded border-2 border-[#1a1a1a]">
+                    白話：每多花 1 元買咖啡與蛋糕的邊際效用相等 (MUx/Px = MUy/Py)！
+                  </div>
+                </div>
+                ${renderDiagram('choice', 3)}
+              </div>`
+          },
+          {
+            conceptIdx: 4,
+            duration: 5400,
+            subtitle: '若咖啡大特價 (Px↓)，預算線會以 Y 軸截距為圓心「向外旋轉」，讓小安爬上更高的無異曲線！',
+            render: () => `
+              <div class="flex flex-col md:flex-row items-center justify-center gap-6 w-full max-w-4xl">
+                <div class="pixel-box bg-cream-retro p-4 flex flex-col items-center gap-2 anim-pop max-w-[300px]">
+                  <div class="speech-bubble">咖啡半價！預算線往右張開了！</div>
+                  <div class="flex items-center gap-3 mt-1">
+                    <div class="anim-bounce">${SPRITES.consumer(54)}</div>
+                    <div class="flex gap-1">${SPRITES.coffee(32)}${SPRITES.coffee(32)}</div>
+                  </div>
+                  <div class="text-xs font-bold bg-amber-retro px-2.5 py-1 rounded border-2 border-[#1a1a1a]">
+                    去「互動實驗室」親自拉動所得 I 與價格 Px！
+                  </div>
+                </div>
+                ${renderDiagram('choice', 4)}
+              </div>`
+          }
+        ],
+        notes: {
+          terms: [
+            ['Budget Constraint', '預算限制線：Px·X + Py·Y = I，斜率為 -Px/Py。'],
+            ['Marginal Rate of Substitution (MRS)', '邊際替代率：維持效用不變下，多消費 1 單位 X 願意放棄的 Y 數量。'],
+            ['Interior Solution vs Corner Solution', '內解（兩種都買，相切）vs 角解（只買一種，例如完全替代品）。'],
+            ['Lagrange Multiplier (λ)', '拉格朗日乘數：代表所得多增加 1 元所帶來的邊際效用。']
+          ],
+          formulas: [
+            '最適條件：MRS_{x,y} = MU_x / MU_y = P_x / P_y',
+            '等邊際原則：MU_x / P_x = MU_y / P_y',
+            'Cobb-Douglas 效用 U = X^a Y^b → 最適消費 X* = [a/(a+b)]·(I/Px)'
+          ],
+          traps: [
+            '當效用函數為「完全替代品」(U = aX + bY) 時，無異曲線是直線，通常會出現「角解」(Corner Solution)，不可硬套 MRS = Px/Py！',
+            '若所得 I 與所有商品價格 (Px, Py) 同比例加倍，預算線完全不變（無貨幣幻覺）。'
+          ]
+        }
+      },
+
+      {
+        id: 'ep3',
+        chapterNum: 5,
+        partTag: 'PART 2｜消費者理論',
+        shortTitle: 'Ch 5 替代與所得效果',
+        fullTitle: 'Ch 5｜替代效果、所得效果與消費者剩餘 (SE, IE & Consumer Surplus)',
+        desc: '咖啡降價為什麼會買更多？把總效果拆解成「相對變便宜」與「荷包變深」兩股力量！',
+        concepts: ['價格下跌總效果', '替代效果 SE', '所得效果 IE', '正常財 vs 劣等財', '消費者剩餘 CS'],
+        scenes: [
+          {
+            conceptIdx: 0,
+            duration: 5200,
+            subtitle: '當咖啡價格下跌，消費者從原本的 A 點移動到新的 C 點，這個總變化稱為「總效果」(Total Effect)。',
+            render: () => `
+              <div class="flex flex-col md:flex-row items-center justify-center gap-6 w-full max-w-4xl">
+                <div class="pixel-box bg-cream-retro p-4 flex flex-col items-center gap-2 anim-pop max-w-[300px]">
+                  <div class="speech-bubble">咖啡變便宜了，我買更多了！</div>
+                  <div class="flex items-center gap-3 mt-1">
+                    <div class="anim-bounce">${SPRITES.consumer(54)}</div>
+                    <div class="font-mono-pixel text-sm font-black bg-sage-retro px-3 py-1.5 rounded border-2 border-[#1a1a1a]">A ➔ C (總效果)</div>
+                  </div>
+                  <div class="text-xs font-bold text-slate-700">經濟學家希克斯 (Hicks) 把它拆成兩步驟！</div>
+                </div>
+                ${renderDiagram('seie', 1)}
+              </div>`
+          },
+          {
+            conceptIdx: 1,
+            duration: 5500,
+            subtitle: '第一步「替代效果」(Substitution Effect, A→B)：維持原效用 U₁ 不變，只因咖啡相對便宜，多買咖啡少買蛋糕。',
+            render: () => `
+              <div class="flex flex-col md:flex-row items-center justify-center gap-6 w-full max-w-4xl">
+                <div class="pixel-box bg-amber-retro p-4 flex flex-col items-center gap-2 anim-pop max-w-[300px]">
+                  <span class="font-mono-pixel text-xs font-black bg-[#1a1a1a] text-[#facc15] px-2.5 py-1 rounded">STEP 1：替代效果 (SE)</span>
+                  <div class="bg-white border-2 border-[#1a1a1a] rounded p-2.5 text-xs font-bold leading-relaxed">
+                    畫一條與新預算線<b>平行</b>、但與舊曲線 <b>U₁ 相切</b>的補償預算線，找到分解點 <b>B</b>。<br/>
+                    <span class="text-[#b45309] font-black">★ 替代效果永遠與價格變動反方向！</span>
+                  </div>
+                </div>
+                ${renderDiagram('seie', 2)}
+              </div>`
+          },
+          {
+            conceptIdx: 2,
+            duration: 5500,
+            subtitle: '第二步「所得效果」(Income Effect, B→C)：咖啡降價等於實質購買力上升，預算線平行外移跳上更高的 U₂！',
+            render: () => `
+              <div class="flex flex-col md:flex-row items-center justify-center gap-6 w-full max-w-4xl">
+                <div class="pixel-box bg-sage-retro p-4 flex flex-col items-center gap-2 anim-pop max-w-[300px]">
+                  <span class="font-mono-pixel text-xs font-black bg-[#1a1a1a] text-white px-2.5 py-1 rounded">STEP 2：所得效果 (IE)</span>
+                  <div class="flex items-center gap-2">
+                    ${SPRITES.cash(34)}
+                    <div class="text-xs font-black">荷包實質變胖了！從 B 跳到 C</div>
+                  </div>
+                  <div class="bg-cream-retro border-2 border-[#1a1a1a] rounded px-3 py-1.5 font-mono-pixel text-xs font-black">
+                    總效果 = SE (A→B) + IE (B→C)
+                  </div>
+                </div>
+                ${renderDiagram('seie', 3)}
+              </div>`
+          },
+          {
+            conceptIdx: 3,
+            duration: 5600,
+            subtitle: '若該商品是「正常財」，SE 與 IE 同方向；若是「劣等財」，IE 會反向拉扯；若 IE 反拉超過 SE 就是季芬財 (Giffen Good)！',
+            render: () => `
+              <div class="flex flex-col md:flex-row items-center justify-center gap-5 w-full max-w-4xl">
+                <div class="pixel-box bg-cream-retro p-3.5 w-full max-w-[360px] anim-pop">
+                  <div class="font-black text-xs mb-2 bg-[#1a1a1a] text-white px-2 py-1 rounded inline-block">降價 (Px↓) 時三種商品比較</div>
+                  <div class="space-y-1.5 text-xs font-bold">
+                    <div class="bg-sage-retro p-2 rounded border-2 border-[#1a1a1a] flex justify-between">
+                      <span>正常財 (Normal)</span><span class="font-mono-pixel">SE(+) + IE(+) → Q↑↑</span>
+                    </div>
+                    <div class="bg-amber-retro p-2 rounded border-2 border-[#1a1a1a] flex justify-between">
+                      <span>劣等財 (Inferior)</span><span class="font-mono-pixel">SE(+) &gt; |IE(-)| → Q↑</span>
+                    </div>
+                    <div class="bg-rose-retro p-2 rounded border-2 border-[#1a1a1a] flex justify-between">
+                      <span>季芬財 (Giffen)</span><span class="font-mono-pixel">SE(+) &lt; |IE(-)| → Q↓</span>
+                    </div>
+                  </div>
+                </div>
+                ${renderDiagram('seie', 3)}
+              </div>`
+          },
+          {
+            conceptIdx: 4,
+            duration: 5400,
+            subtitle: '最後，需求曲線下方、市場價格上方的三角形面積，代表消費者「願付價格減去實付價格」的福利，稱為消費者剩餘 (CS)！',
+            render: () => `
+              <div class="flex flex-col md:flex-row items-center justify-center gap-6 w-full max-w-4xl">
+                <div class="pixel-box bg-dblue-retro p-4 flex flex-col items-center gap-2 anim-pop max-w-[300px]">
+                  <div class="speech-bubble">願意花 $150，只花 $100 就買到，賺了 $50！</div>
+                  <div class="anim-bounce mt-1">${SPRITES.consumer2(56)}</div>
+                  <div class="text-xs font-black bg-cream-retro px-2.5 py-1 rounded border-2 border-[#1a1a1a]">
+                    CS = 願付總額 (WTP) − 實際支出
+                  </div>
+                </div>
+                ${renderDiagram('seie', 4)}
+              </div>`
+          }
+        ],
+        notes: {
+          terms: [
+            ['Substitution Effect (SE)', '替代效果：剔除購買力變化後，純粹因相對價格變動引起的消費量變化。'],
+            ['Income Effect (IE)', '所得效果：因價格變動導致實質購買力變化所引起的消費量變化。'],
+            ['Giffen Good', '季芬財：極端劣等財，所得效果反向力道大於替代效果，導致需求線正斜率。'],
+            ['Consumer Surplus (CS)', '消費者剩餘：衡量消費者參與市場所獲得的淨貨幣福利。']
+          ],
+          formulas: [
+            '總效果分解：ΔX_total = ΔX_SE + ΔX_IE',
+            '線性需求消費者剩餘：CS = ½ × (P_max − P*) × Q*'
+          ],
+          traps: [
+            '「季芬財一定是劣等財」，但「劣等財不一定是季芬財」！',
+            '所有商品（包含季芬財）的替代效果永遠符合需求法則（Px↓ → X_SE↑）。'
+          ]
+        }
+      },
+
+      {
+        id: 'ep4',
+        chapterNum: 6,
+        partTag: 'PART 3｜生產與成本',
+        shortTitle: 'Ch 6–8 生產與成本',
+        fullTitle: 'Ch 6–8｜生產函數與成本曲線 (Production & Cost Curves)',
+        desc: '走進像素工廠！從雇用員工的邊際產量遞減，到長期成本極小化與短期 MC/AC 曲線的經典幾何關係。',
+        concepts: ['生產函數 Q=f(L,K)', '邊際產量遞減', '成本極小化 MRTS=w/r', 'MC 與 AC 曲線', '規模報酬 RTS'],
+        scenes: [
+          {
+            conceptIdx: 0,
+            duration: 5200,
+            subtitle: '像素工廠使用「勞動 L」與「資本 K」來生產商品：Q = f(L, K)。短期內廠房機器 (K) 固定，只能靠增雇員工 (L) 增產！',
+            render: () => `
+              <div class="flex flex-col md:flex-row items-center justify-center gap-6 w-full max-w-4xl">
+                <div class="flex flex-col items-center gap-2 anim-pop">
+                  <div class="flex items-end gap-2">
+                    <div class="anim-walk-left">${SPRITES.worker(52)}</div>
+                    <div class="anim-walk-left">${SPRITES.worker(52)}</div>
+                    <div class="relative">
+                      <div class="absolute -top-5 left-1 anim-smoke">${SPRITES.smoke(24)}</div>
+                      ${SPRITES.factory(74)}
+                    </div>
+                  </div>
+                  <div class="pixel-box-sm bg-amber-retro px-3 py-1 text-xs font-black">
+                    短期生產函數：Q = f(L, K̄)
+                  </div>
+                </div>
+                ${renderDiagram('cost', 0)}
+              </div>`
+          },
+          {
+            conceptIdx: 1,
+            duration: 5400,
+            subtitle: '當小工廠塞進太多員工時，大家搶機器用，每多雇 1 人增加的產量會越來越少——這就是「邊際產量遞減法則」(Diminishing MP_L)！',
+            render: () => `
+              <div class="flex flex-col md:flex-row items-center justify-center gap-6 w-full max-w-4xl">
+                <div class="pixel-box bg-rose-retro p-3.5 flex flex-col items-center gap-2 anim-pop max-w-[300px]">
+                  <div class="speech-bubble">太擠了！沒機器可以操作啦！</div>
+                  <div class="flex -space-x-2 anim-bounce">
+                    ${SPRITES.worker(44)}${SPRITES.worker(44)}${SPRITES.worker(44)}${SPRITES.worker(44)}
+                  </div>
+                  <div class="text-xs font-black bg-white px-2.5 py-1 rounded border-2 border-[#1a1a1a]">
+                    L↑ → MP_L ↓ → 邊際成本 MC ↑
+                  </div>
+                </div>
+                ${renderDiagram('cost', 1)}
+              </div>`
+          },
+          {
+            conceptIdx: 2,
+            duration: 5400,
+            subtitle: '長期下 L 與 K 都可調整，工廠要以最低成本達成目標產量，最適條件是等產量線與等成本線相切：MRTS = w / r！',
+            render: () => `
+              <div class="flex flex-col md:flex-row items-center justify-center gap-6 w-full max-w-4xl">
+                <div class="pixel-box bg-dblue-retro p-4 flex flex-col items-center gap-2 anim-pop max-w-[300px]">
+                  <span class="font-mono-pixel text-xs font-black bg-[#1a1a1a] text-[#e6b87d] px-2 py-0.5 rounded">長期成本極小化</span>
+                  <div class="bg-white border-2 border-[#1a1a1a] rounded px-3 py-2 font-mono-pixel text-sm font-black">
+                    MP_L / w = MP_K / r
+                  </div>
+                  <p class="text-xs font-bold text-center">每多花 1 元雇人與買機器的邊際產量必須相等！</p>
+                </div>
+                ${renderDiagram('cost', 2)}
+              </div>`
+          },
+          {
+            conceptIdx: 3,
+            duration: 5600,
+            subtitle: '來到最關鍵的成本曲線：邊際成本 (MC) 就像你的「最新一次考試成績」，只要 MC < AC 就會拉低平均，且 MC 必由下往上穿過 AC 最低點！',
+            render: () => `
+              <div class="flex flex-col md:flex-row items-center justify-center gap-6 w-full max-w-4xl">
+                <div class="pixel-box bg-cream-retro p-3.5 flex flex-col gap-2 anim-pop max-w-[300px] bracket-highlight">
+                  <div class="font-black text-xs bg-[#1a1a1a] text-[#facc15] px-2 py-1 rounded text-center">★ 必考黃金幾何關係</div>
+                  <div class="text-xs font-bold space-y-1">
+                    <div>• <span class="text-[#dc2626] font-black">MC &lt; AC</span>：AC 正在下降</div>
+                    <div>• <span class="text-[#dc2626] font-black">MC &gt; AC</span>：AC 正在上升</div>
+                    <div>• <span class="text-[#15803d] font-black">MC = AC</span>：剛好在 AC 最低點！</div>
+                  </div>
+                </div>
+                ${renderDiagram('cost', 3)}
+              </div>`
+          },
+          {
+            conceptIdx: 4,
+            duration: 5200,
+            subtitle: '長期而言，若所有投入加倍而產出超過兩倍，稱為「規模報酬遞增」(IRS) 與「規模經濟」(Economies of Scale)！',
+            render: () => `
+              <div class="flex flex-col md:flex-row items-center justify-center gap-6 w-full max-w-4xl">
+                <div class="pixel-box bg-sage-retro p-4 flex flex-col items-center gap-2 anim-pop max-w-[320px]">
+                  <div class="flex items-center gap-2">${SPRITES.factory(50)}${SPRITES.factory(50)}</div>
+                  <div class="text-xs font-black bg-white px-3 py-1.5 rounded border-2 border-[#1a1a1a] text-center">
+                    投入變 2 倍 → 產出 &gt; 2 倍 (IRS)<br/>
+                    長期平均成本 LAC 隨產量擴大而下降！
+                  </div>
+                </div>
+                ${renderDiagram('cost', 3)}
+              </div>`
+          }
+        ],
+        notes: {
+          terms: [
+            ['Marginal Product of Labor (MP_L)', '勞動邊際產量：其他條件不變下，多雇 1 單位勞動增加的產出 (∂Q/∂L)。'],
+            ['Isoquant & Isocost', '等產量線（相同產出）與等成本線（相同總成本 wL + rK = C）。'],
+            ['Economic Cost vs Sunk Cost', '經濟成本包含機會成本；沉沒成本已發生且無法收回，決策時應忽略。'],
+            ['Economies of Scale', '規模經濟：產量增加時，長期平均成本 (LAC) 下降的現象。']
+          ],
+          formulas: [
+            '成本極小化條件：MRTS_{L,K} = MP_L / MP_K = w / r',
+            '短期邊際成本與邊際產量關係：SMC = w / MP_L',
+            '總成本分解：TC = FC + VC → AC = AFC + AVC'
+          ],
+          traps: [
+            '「邊際報酬遞減」是「短期」現象（有一投入固定）；「規模報酬遞減」是「長期」現象（所有投入等比例變動），兩者完全不同！',
+            '會計利潤未扣除自有資本與老闆時間的機會成本，經濟利潤為零代表已賺取「正常利潤」。'
+          ]
+        }
+      },
+
+      {
+        id: 'ep5',
+        chapterNum: 9,
+        partTag: 'PART 4｜完全競爭與應用',
+        shortTitle: 'Ch 9–10 競爭與稅賦',
+        fullTitle: 'Ch 9–10｜完全競爭市場與政府干預 (Perfect Competition & Taxes)',
+        desc: '完全競爭廠商只能接受市場價格 (P=MC)；但當政府課徵從量稅或設價格上限時，為何會產生無謂損失 DWL？',
+        concepts: ['價格接受者 P=MC', '社會福利極大', '政府課徵從量稅', '租稅歸宿', '無謂損失 DWL'],
+        scenes: [
+          {
+            conceptIdx: 0,
+            duration: 5200,
+            subtitle: '在完全競爭市場 (Perfect Competition)，有成千上萬家小店賣相同商品，每家店都是「價格接受者」，依 P = MC 決定產量！',
+            render: () => `
+              <div class="flex flex-col md:flex-row items-center justify-center gap-6 w-full max-w-4xl">
+                <div class="pixel-box bg-cream-retro p-4 flex flex-col items-center gap-2 anim-pop max-w-[300px]">
+                  <div class="speech-bubble">我不能亂漲價，只能看市價 P = MC！</div>
+                  <div class="flex items-end gap-2 mt-1">
+                    ${SPRITES.shop(54)}${SPRITES.shopkeeper(50)}${SPRITES.shop(54)}
+                  </div>
+                  <div class="font-mono-pixel text-xs font-black bg-sage-retro px-3 py-1 rounded border-2 border-[#1a1a1a]">
+                    利潤極大化：P = MR = MC
+                  </div>
+                </div>
+                ${renderDiagram('tax', 1)}
+              </div>`
+          },
+          {
+            conceptIdx: 1,
+            duration: 5000,
+            subtitle: '沒有干預時，完全競爭均衡達成「配置效率」，消費者剩餘 (CS) 加生產者剩餘 (PS) 的社會總福利達到最大！',
+            render: () => `
+              <div class="flex flex-col md:flex-row items-center justify-center gap-6 w-full max-w-4xl">
+                <div class="pixel-box bg-sage-retro p-4 flex flex-col items-center gap-2 anim-pop max-w-[300px]">
+                  <span class="font-mono-pixel text-xs font-black bg-[#1a1a1a] text-white px-2.5 py-1 rounded">看不見的手 Invisible Hand</span>
+                  <div class="flex items-center gap-4 my-1">
+                    <div class="anim-bounce">${SPRITES.consumer(50)}</div>
+                    <span class="text-xl font-black">🤝</span>
+                    <div class="anim-bounce">${SPRITES.shopkeeper(50)}</div>
+                  </div>
+                  <div class="text-xs font-black bg-white px-3 py-1 rounded border-2 border-[#1a1a1a]">
+                    總剩餘 TS = CS + PS 達到極大！
+                  </div>
+                </div>
+                ${renderDiagram('tax', 1)}
+              </div>`
+          },
+          {
+            conceptIdx: 2,
+            duration: 5600,
+            subtitle: '這時政府官員登場！宣布對每單位商品課徵「從量稅 t」(Excise Tax)，在買價 Pb 與賣價 Ps 之間打入一個稅楔 (Tax Wedge)！',
+            render: () => `
+              <div class="flex flex-col md:flex-row items-center justify-center gap-6 w-full max-w-4xl">
+                <div class="pixel-box bg-amber-retro p-4 flex flex-col items-center gap-2 anim-pop max-w-[300px]">
+                  <div class="speech-bubble">每杯課徵 $20 貨物稅！</div>
+                  <div class="flex items-end gap-2 mt-1">
+                    <div class="anim-walk-left">${SPRITES.gov(62)}</div>
+                    <div class="anim-bounce">${SPRITES.official(54)}</div>
+                    <div>${SPRITES.scroll(34)}</div>
+                  </div>
+                  <div class="font-mono-pixel text-xs font-black bg-[#1a1a1a] text-[#e6b87d] px-3 py-1 rounded">
+                    Pb − Ps = t (稅楔)
+                  </div>
+                </div>
+                ${renderDiagram('tax', 2)}
+              </div>`
+          },
+          {
+            conceptIdx: 3,
+            duration: 5600,
+            subtitle: '誰負擔比較多稅？這叫「租稅歸宿」(Tax Incidence)——無關法律規定向誰課，而是「彈性較小（逃不掉）」的那一方負擔較重！',
+            render: () => `
+              <div class="flex flex-col md:flex-row items-center justify-center gap-6 w-full max-w-4xl">
+                <div class="pixel-box bg-dblue-retro p-4 flex flex-col items-center gap-2 anim-pop max-w-[310px]">
+                  <span class="font-mono-pixel text-xs font-black bg-[#1a1a1a] text-white px-2.5 py-1 rounded">租稅轉嫁原則</span>
+                  <div class="bg-white border-2 border-[#1a1a1a] rounded px-3 py-2 font-mono-pixel text-xs font-black">
+                    ΔPb / ΔPs = − E_s / E_d
+                  </div>
+                  <p class="text-xs font-bold text-center">
+                    需求彈性越小 → 買家越難改買別的 → 買家扛走大部分稅負！
+                  </p>
+                </div>
+                ${renderDiagram('tax', 2)}
+              </div>`
+          },
+          {
+            conceptIdx: 4,
+            duration: 5600,
+            subtitle: '課稅後交易量縮水，圖中紅色的三角形就是「無謂損失」(Deadweight Loss, DWL)——原本對雙方都有利的交易憑空消失了！',
+            render: () => `
+              <div class="flex flex-col md:flex-row items-center justify-center gap-6 w-full max-w-4xl">
+                <div class="pixel-box bg-rose-retro p-4 flex flex-col items-center gap-2 bracket-highlight anim-pop max-w-[300px]">
+                  <span class="font-mono-pixel text-xs font-black bg-[#dc2626] text-white px-2.5 py-1 rounded">⚠ 無謂損失 DWL</span>
+                  <div class="text-xs font-bold bg-cream-retro p-2.5 rounded border-2 border-[#1a1a1a]">
+                    政府只收走了黃色矩形的「稅收」，紅色三角形既沒進政府口袋、也沒給買賣雙方，是純粹的社會效率損失！
+                  </div>
+                </div>
+                ${renderDiagram('tax', 2)}
+              </div>`
+          }
+        ],
+        notes: {
+          terms: [
+            ['Price Taker', '價格接受者：單一廠商產量極小，無法影響市場價格。'],
+            ['Shutdown Condition', '短期歇業點：當 P < min AVC 時，繼續生產虧得比關門多，應立即停產。'],
+            ['Tax Incidence', '租稅歸宿：租稅在買賣雙方之間的實際經濟負擔分配。'],
+            ['Deadweight Loss (DWL)', '無謂損失：因市場扭曲（稅賦、價格上限、獨占）導致交易量偏離最適所損失的總剩餘。']
+          ],
+          formulas: [
+            '短期利潤極大化：P = SMC(Q*) 且 P ≥ AVC(Q*)',
+            '長期均衡條件：P = LMC = min LAC（經濟利潤 = 0）',
+            '無謂損失公式：DWL = ½ × t × (Q* − Q_tax)'
+          ],
+          traps: [
+            '「法定納稅人」不等於「實際負擔者」！向賣家課稅或向買家課稅，最終均衡的 Pb、Ps、稅收與 DWL 完全一模一樣。',
+            '短期內即使廠商虧錢 (AVC < P < AC)，只要能賺回部分固定成本，仍應繼續生產而非歇業！'
+          ]
+        }
+      },
+
+      {
+        id: 'ep6',
+        chapterNum: 11,
+        partTag: 'PART 5｜市場力量',
+        shortTitle: 'Ch 11–12 獨占與歧視',
+        fullTitle: 'Ch 11–12｜獨占市場與價格歧視 (Monopoly & Price Discrimination)',
+        desc: '全鎮只有一家獨占巨頭！看獨占老闆如何用 MR=MC 抬高價格，並用「學生優惠」榨乾消費者剩餘。',
+        concepts: ['獨占者 MR < P', '利潤極大 MR=MC', '勒納指標與 DWL', '三級價格歧視', '榨取剩餘'],
+        scenes: [
+          {
+            conceptIdx: 0,
+            duration: 5400,
+            subtitle: '歡迎來到獨占巨頭的地盤！因為獨占者面對整條負斜率需求線，想多賣 1 件就必須降價，所以邊際收益永遠小於價格 (MR < P)！',
+            render: () => `
+              <div class="flex flex-col md:flex-row items-center justify-center gap-6 w-full max-w-4xl">
+                <div class="pixel-box bg-rose-retro p-4 flex flex-col items-center gap-2 anim-pop max-w-[300px]">
+                  <div class="speech-bubble">全市場只有我一家，價格我說了算！</div>
+                  <div class="anim-bounce mt-1">${SPRITES.monopolist(64)}</div>
+                  <div class="font-mono-pixel text-xs font-black bg-[#1a1a1a] text-[#facc15] px-3 py-1 rounded">
+                    斜率兩倍陡：MR &lt; P
+                  </div>
+                </div>
+                ${renderDiagram('monopoly', 0)}
+              </div>`
+          },
+          {
+            conceptIdx: 1,
+            duration: 5500,
+            subtitle: '獨占老闆先找 MR = MC 決定減產量 Qm，再往需求線上對照出高價 Pm——產量比完全競爭少、價格卻更高！',
+            render: () => `
+              <div class="flex flex-col md:flex-row items-center justify-center gap-6 w-full max-w-4xl">
+                <div class="pixel-box bg-amber-retro p-4 flex flex-col items-center gap-2 bracket-highlight anim-pop max-w-[300px]">
+                  <span class="font-mono-pixel text-xs font-black bg-[#1a1a1a] text-white px-2.5 py-1 rounded">獨占兩步驟定價</span>
+                  <div class="text-xs font-bold bg-white p-2.5 rounded border-2 border-[#1a1a1a] space-y-1">
+                    <div>1. 令 <b>MR = MC</b> 找出最適產量 <b>Qm</b></div>
+                    <div>2. 代回需求線 <b>D</b> 找出定價 <b>Pm</b></div>
+                  </div>
+                  <div class="flex items-center gap-1">${SPRITES.cash(28)}${SPRITES.cash(28)}${SPRITES.cash(28)}</div>
+                </div>
+                ${renderDiagram('monopoly', 1)}
+              </div>`
+          },
+          {
+            conceptIdx: 2,
+            duration: 5600,
+            subtitle: '因為 Pm > MC，許多願意出高於成本的顧客買不到，造成無謂損失 (DWL)！我們用「勒納指標」衡量獨占力量：(P−MC)/P = −1/Ed。',
+            render: () => `
+              <div class="flex flex-col md:flex-row items-center justify-center gap-6 w-full max-w-4xl">
+                <div class="pixel-box bg-cream-retro p-4 flex flex-col items-center gap-2 anim-pop max-w-[300px]">
+                  <span class="font-mono-pixel text-xs font-black bg-[#1a1a1a] text-[#e6b87d] px-2.5 py-1 rounded">Lerner Index (市場力量)</span>
+                  <div class="bg-white border-2 border-[#1a1a1a] rounded px-3 py-2 font-mono-pixel text-sm font-black">
+                    L = (P − MC) / P = −1 / E_d
+                  </div>
+                  <p class="text-xs font-bold text-center">需求越無彈性 (|Ed| 越小)，老闆加價空間越大！</p>
+                </div>
+                ${renderDiagram('monopoly', 2)}
+              </div>`
+          },
+          {
+            conceptIdx: 3,
+            duration: 5600,
+            subtitle: '聰明的老闆不滿足單一定價！他推出「三級價格歧視」(3rd-Degree PD)：對彈性大的學生給優惠，對彈性小的上班族收原價！',
+            render: () => `
+              <div class="flex flex-col md:flex-row items-center justify-center gap-5 w-full max-w-4xl">
+                <div class="pixel-box bg-dblue-retro p-4 flex flex-col items-center gap-2.5 anim-pop w-full max-w-[350px]">
+                  <div class="flex items-center gap-2">
+                    ${SPRITES.monopolist(48)}
+                    <div class="speech-bubble">不同客群，不同價格！</div>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2 w-full text-xs font-bold">
+                    <div class="bg-sage-retro p-2 rounded border-2 border-[#1a1a1a] flex flex-col items-center">
+                      ${SPRITES.consumer(40)}
+                      <span class="font-black">學生 (|Ed|大)</span>
+                      <span class="font-mono-pixel text-[#14532d]">優惠價 $180</span>
+                    </div>
+                    <div class="bg-amber-retro p-2 rounded border-2 border-[#1a1a1a] flex flex-col items-center">
+                      ${SPRITES.shopkeeper(40)}
+                      <span class="font-black">上班族 (|Ed|小)</span>
+                      <span class="font-mono-pixel text-[#9a3412]">全票價 $300</span>
+                    </div>
+                  </div>
+                </div>
+                ${renderDiagram('monopoly', 2)}
+              </div>`
+          },
+          {
+            conceptIdx: 4,
+            duration: 5200,
+            subtitle: '只要能區隔市場並防止轉售 (No Arbitrage)，價格歧視就能將更多消費者剩餘轉化為廠商利潤！',
+            render: () => `
+              <div class="flex flex-col md:flex-row items-center justify-center gap-6 w-full max-w-4xl">
+                <div class="pixel-box bg-sage-retro p-4 flex flex-col items-center gap-2 anim-pop max-w-[340px]">
+                  <span class="font-mono-pixel text-xs font-black bg-[#1a1a1a] text-white px-2.5 py-1 rounded">三級價格歧視法則</span>
+                  <div class="bg-white border-2 border-[#1a1a1a] rounded px-3 py-2 font-mono-pixel text-xs font-black">
+                    MR₁ = MR₂ = MC
+                  </div>
+                  <p class="text-xs font-bold text-center">
+                    一級：對每人收最高願付價 (DWL=0)<br/>
+                    二級：量販折扣 / 兩部定價<br/>
+                    三級：依身分區隔（學生票、敬老票）
+                  </p>
+                </div>
+                ${renderDiagram('monopoly', 2)}
+              </div>`
+          }
+        ],
+        notes: {
+          terms: [
+            ['Inverse Elasticity Pricing Rule (IEPR)', '反彈性定價法則：(P−MC)/P = −1/Ed。'],
+            ['First-Degree Price Discrimination', '完全價格歧視：針對每位消費者收取其保留價格，消除所有 DWL 但 CS=0。'],
+            ['Third-Degree Price Discrimination', '三級價格歧視：將市場分為不同彈性子群體，彈性小收高價、彈性大收低價。'],
+            ['Two-Part Tariff', '兩部定價：固定入場費 (會費) + 邊際使用費（如 Costco、遊樂園）。']
+          ],
+          formulas: [
+            '獨占利潤極大化：MR(Qm) = MC(Qm)',
+            '勒納指標 (Lerner Index)：L = (P − MC) / P = −1 / E_d',
+            '獨占者永遠不會在需求缺乏彈性 (|Ed| < 1) 的區段生產！'
+          ],
+          traps: [
+            '獨占廠商「沒有供給曲線」！因為同一價格可能對應不同產量，取決於需求線的形狀與彈性。',
+            '一級價格歧視雖然讓消費者剩餘歸零，但社會總剩餘卻達到完全競爭的效率水準 (DWL = 0)！'
+          ]
+        }
+      },
+
+      {
+        id: 'ep13',
+        chapterNum: 13,
+        partTag: 'PART 6｜不完全競爭與策略',
+        shortTitle: 'Ch 13 寡占 Cournot/Bertrand',
+        fullTitle: 'Ch 13｜寡占模型：Cournot 產量戰 vs Bertrand 價格戰 (Oligopoly)',
+        desc: '街口兩家像素手搖飲店隔街對決！從古諾反應函數到貝特蘭削價悖論，看懂寡占市場的策略互動。',
+        concepts: ['策略互依性', 'Cournot 反應函數', 'Cournot 均衡點', 'Bertrand 價格戰', '跳出價格戰解方'],
+        scenes: [
+          {
+            conceptIdx: 0,
+            duration: 5200,
+            subtitle: '像素街道對面開了兩家手搖飲店（A店與B店）！寡占市場最關鍵的特徵就是「策略互依性」(Strategic Interdependence)：我賺多少，取決於對手怎麼做！',
+            render: () => `
+              <div class="flex flex-col md:flex-row items-center justify-center gap-6 w-full max-w-4xl">
+                <div class="flex items-end gap-5">
+                  <div class="flex flex-col items-center anim-walk-left">
+                    <div class="speech-bubble mb-2">偷看對面今天賣幾杯...</div>
+                    <div class="flex items-end gap-1">${SPRITES.shop(58)}${SPRITES.shopkeeper(52)}</div>
+                    <span class="mt-1 text-xs font-black bg-dblue-retro px-2 py-0.5 pixel-box-sm">A 手搖飲 (Firm 1)</span>
+                  </div>
+                  <div class="flex flex-col items-center anim-bounce">
+                    ${SPRITES.boba(34)}
+                    <span class="font-mono-pixel text-xs font-black text-white cinema-subtitle">VS</span>
+                  </div>
+                  <div class="flex flex-col items-center anim-walk-right">
+                    <div class="speech-bubble mb-2">他也一直在盯著我！</div>
+                    <div class="flex items-end gap-1">${SPRITES.monopolist(52)}${SPRITES.shop(58)}</div>
+                    <span class="mt-1 text-xs font-black bg-rose-retro px-2 py-0.5 pixel-box-sm">B 手搖飲 (Firm 2)</span>
+                  </div>
+                </div>
+                ${renderDiagram('oligopoly', 0)}
+              </div>`
+          },
+          {
+            conceptIdx: 1,
+            duration: 5600,
+            subtitle: '在「古諾模型」(Cournot Model) 中兩家同時決定「產量」。當對手產量 Q₂ 固定時，A店面對「剩餘需求曲線」算出最適產量，這就是反應函數 Q₁ = R₁(Q₂)！',
+            render: () => `
+              <div class="flex flex-col md:flex-row items-center justify-center gap-6 w-full max-w-4xl">
+                <div class="pixel-box bg-dblue-retro p-4 flex flex-col items-center gap-2 anim-pop max-w-[310px]">
+                  <span class="font-mono-pixel text-xs font-black bg-[#1a1a1a] text-[#e6b87d] px-2.5 py-1 rounded">最佳反應函數 Reaction Function</span>
+                  <div class="bg-white border-2 border-[#1a1a1a] rounded px-3 py-2 font-mono-pixel text-xs font-black">
+                    Q₁ = R₁(Q₂) = (a − c)/2b − ½ Q₂
+                  </div>
+                  <p class="text-xs font-bold text-center">
+                    對手每多產 2 杯，A店為了避免價格崩盤，最適產量會減少 1 杯（斜率 = −1/2）！
+                  </p>
+                </div>
+                ${renderDiagram('oligopoly', 1)}
+              </div>`
+          },
+          {
+            conceptIdx: 2,
+            duration: 5800,
+            subtitle: '兩條反應函數 R₁ 與 R₂ 的交點就是「古諾均衡」(Cournot Equilibrium)！此時總產量與價格都正好落在完全競爭與獨占之間：P_PC < P_C < P_M。',
+            render: () => `
+              <div class="flex flex-col md:flex-row items-center justify-center gap-6 w-full max-w-4xl">
+                <div class="pixel-box bg-sage-retro p-4 flex flex-col items-center gap-2 bracket-highlight anim-pop max-w-[310px]">
+                  <span class="font-mono-pixel text-xs font-black bg-[#1a1a1a] text-[#facc15] px-2.5 py-1 rounded">★ 古諾均衡排序 (Symmetry)</span>
+                  <div class="bg-cream-retro border-2 border-[#1a1a1a] rounded p-2.5 text-xs font-mono-pixel font-black space-y-1 w-full text-center">
+                    <div>產量：Q_M &lt; Q_C &lt; Q_PC</div>
+                    <div>價格：P_PC &lt; P_C &lt; P_M</div>
+                  </div>
+                  <div class="text-xs font-bold text-center">雙寡占各自生產獨占量的 2/3，總產量是獨占的 4/3 倍！</div>
+                </div>
+                ${renderDiagram('oligopoly', 2)}
+              </div>`
+          },
+          {
+            conceptIdx: 3,
+            duration: 5800,
+            subtitle: '但如果兩家賣「完全相同」飲料且改打「價格戰」(Bertrand Model)？只要比對方便宜 $1 就能搶走所有客人！價格一路殺到 P = MC、利潤歸零——這就是「貝特蘭悖論」！',
+            render: () => `
+              <div class="flex flex-col md:flex-row items-center justify-center gap-6 w-full max-w-4xl">
+                <div class="pixel-box bg-rose-retro p-4 flex flex-col items-center gap-2 anim-pop max-w-[310px]">
+                  <div class="flex items-center gap-3">
+                    <div class="flex flex-col items-center">
+                      <div class="speech-bubble mb-1">我降到 $49！</div>
+                      ${SPRITES.shopkeeper(46)}
+                    </div>
+                    <div class="flex flex-col items-center">
+                      <div class="speech-bubble mb-1">那我 $48！</div>
+                      ${SPRITES.monopolist(46)}
+                    </div>
+                  </div>
+                  <div class="font-mono-pixel text-xs font-black bg-[#dc2626] text-white px-2.5 py-1 rounded">
+                    Bertrand Paradox：只要 2 家就殺到 P = MC！
+                  </div>
+                </div>
+                ${renderDiagram('oligopoly', 3)}
+              </div>`
+          },
+          {
+            conceptIdx: 4,
+            duration: 5500,
+            subtitle: '如何跳出利潤歸零的價格戰？現實中廠商會透過「產品差異化」(推出限定口味或高顏值包裝) 或受限於「產能限制」(Capacity Constraints) 來保住利潤！',
+            render: () => `
+              <div class="flex flex-col md:flex-row items-center justify-center gap-6 w-full max-w-4xl">
+                <div class="pixel-box bg-amber-retro p-4 flex flex-col items-center gap-2 anim-pop max-w-[320px]">
+                  <span class="font-mono-pixel text-xs font-black bg-[#1a1a1a] text-white px-2.5 py-1 rounded">打破貝特蘭悖論兩大解方</span>
+                  <div class="grid grid-cols-2 gap-2 text-xs font-bold w-full">
+                    <div class="bg-cream-retro p-2 rounded border-2 border-[#1a1a1a]">
+                      <div class="font-black text-[#1d4ed8]">✨ 產品差異化</div>
+                      <div class="text-[11px] mt-0.5">顧客有品牌偏好，不會因差 $1 全跑光</div>
+                    </div>
+                    <div class="bg-cream-retro p-2 rounded border-2 border-[#1a1a1a]">
+                      <div class="font-black text-[#b45309]">🏭 產能限制</div>
+                      <div class="text-[11px] mt-0.5">低價店做不完，高價店仍能接到剩餘客源</div>
+                    </div>
+                  </div>
+                </div>
+                ${renderDiagram('oligopoly', 4)}
+              </div>`
+          }
+        ],
+        notes: {
+          terms: [
+            ['Cournot Model', '古諾模型：廠商「同時決定產量」，以反應函數交點決定納許均衡。'],
+            ['Bertrand Model', '貝特蘭模型：廠商「同時決定價格」，同質商品且無產能限制下會殺價至 P = MC。'],
+            ['Stackelberg Model', '史塔克伯格模型：序貫決定產量，領導者享有「先動優勢」(First-Mover Advantage)。'],
+            ['Reaction Function R₁(Q₂)', '最佳反應函數：給定對手產量下，使自身利潤極大化的最適產量函數。']
+          ],
+          formulas: [
+            '線性需求 P = a − b(Q₁ + Q₂)，固定邊際成本 c：',
+            '反應函數：Q₁ = (a − c)/(2b) − ½ Q₂',
+            '古諾均衡：Q₁* = Q₂* = (a − c)/(3b)，P* = (a + 2c)/3',
+            '產量排序：Q_Bertrand (= Q_PC) > Q_Stackelberg > Q_Cournot > Q_Monopoly'
+          ],
+          traps: [
+            '「貝特蘭悖論」成立需同時滿足：完全同質商品 + 無產能限制 + 固定相同邊際成本 + 單期競爭；任一條件打破則 P > MC！',
+            '在古諾模型中，兩家合謀 (Cartel) 利潤大於古諾均衡，但合謀點不在反應函數上，因此雙方都有偷增產的誘因！'
+          ]
+        }
+      },
+
+      {
+        id: 'ep7',
+        chapterNum: 14,
+        partTag: 'PART 6｜賽局與策略',
+        shortTitle: 'Ch 14 賽局與納許均衡',
+        fullTitle: 'Ch 14｜賽局理論與納許均衡 (Game Theory & Nash Equilibrium)',
+        desc: '兩家像素手搖飲店隔街對決！為什麼明明一起維持高價最賺錢，最後卻雙雙陷入割喉降價戰？',
+        concepts: ['寡占策略互動', '合作高價誘因', '背叛偷降價', '優勢策略', '納許均衡 NE'],
+        scenes: [
+          {
+            conceptIdx: 0,
+            duration: 5200,
+            subtitle: '街口有兩家像素珍奶店：A店 與 B店！他們要同時決定這個月要「維持高價」還是「降價促銷」(Simultaneous Game)。',
+            render: () => `
+              <div class="flex flex-col md:flex-row items-center justify-center gap-6 w-full max-w-4xl">
+                <div class="flex items-end gap-6">
+                  <div class="flex flex-col items-center anim-walk-left">
+                    <div class="speech-bubble mb-2">我要不要降價搶客？</div>
+                    ${SPRITES.shopkeeper(56)}
+                    <span class="mt-1 text-xs font-black bg-dblue-retro px-2.5 py-0.5 pixel-box-sm">A 珍奶店</span>
+                  </div>
+                  <div class="text-2xl font-black text-white cinema-subtitle">VS</div>
+                  <div class="flex flex-col items-center anim-walk-right">
+                    <div class="speech-bubble mb-2">A店會不會偷降價？</div>
+                    ${SPRITES.monopolist(56)}
+                    <span class="mt-1 text-xs font-black bg-rose-retro px-2.5 py-0.5 pixel-box-sm">B 珍奶店</span>
+                  </div>
+                </div>
+                ${renderDiagram('game', 0)}
+              </div>`
+          },
+          {
+            conceptIdx: 1,
+            duration: 5200,
+            subtitle: '如果兩家店默契合作，一起「維持高價」，各自都能安穩賺進 10 萬元：(10, 10) 是總利潤最高的結果！',
+            render: () => `
+              <div class="flex flex-col md:flex-row items-center justify-center gap-6 w-full max-w-4xl">
+                <div class="pixel-box bg-sage-retro p-4 flex flex-col items-center gap-2 anim-pop max-w-[290px]">
+                  <div class="speech-bubble">一起賣原價，大家都有賺！</div>
+                  <div class="flex items-center gap-3 my-1">${SPRITES.shopkeeper(50)}${SPRITES.cash(30)}${SPRITES.monopolist(50)}</div>
+                  <div class="text-xs font-black bg-white px-2.5 py-1 rounded border-2 border-[#1a1a1a]">合作解：(10, 10) 總賺 20 萬</div>
+                </div>
+                ${renderDiagram('game', 1)}
+              </div>`
+          },
+          {
+            conceptIdx: 2,
+            duration: 5600,
+            subtitle: '但是！A店心想：「如果 B 維持高價，我偷降價就能把客人全搶光，利潤暴增到 14 萬！」（B店也完全一樣想法）',
+            render: () => `
+              <div class="flex flex-col md:flex-row items-center justify-center gap-6 w-full max-w-4xl">
+                <div class="pixel-box bg-amber-retro p-4 flex flex-col items-center gap-2 anim-pop max-w-[290px]">
+                  <div class="speech-bubble">嘿嘿，偷降價就能獨吞 14 萬！</div>
+                  <div class="anim-bounce mt-1">${SPRITES.shopkeeper(56)}</div>
+                  <div class="text-xs font-black bg-white px-2.5 py-1 rounded border-2 border-[#1a1a1a]">
+                    若對手高價：降價 (14) &gt; 高價 (10)
+                  </div>
+                </div>
+                ${renderDiagram('game', 2)}
+              </div>`
+          },
+          {
+            conceptIdx: 3,
+            duration: 5600,
+            subtitle: '那如果對手已經降價呢？我若死守高價只剩 2 萬，跟著降價還有 5 萬！所以無論對手怎麼選，「降價」都是「優勢策略」(Dominant Strategy)！',
+            render: () => `
+              <div class="flex flex-col md:flex-row items-center justify-center gap-6 w-full max-w-4xl">
+                <div class="pixel-box bg-rose-retro p-4 flex flex-col items-center gap-2 anim-pop max-w-[300px]">
+                  <span class="font-mono-pixel text-xs font-black bg-[#1a1a1a] text-white px-2.5 py-1 rounded">優勢策略 Dominant Strategy</span>
+                  <div class="bg-cream-retro p-2.5 rounded border-2 border-[#1a1a1a] text-xs font-bold space-y-1">
+                    <div>• 對手高價 → 我選降價 (14 &gt; 10)</div>
+                    <div>• 對手降價 → 我選降價 (5 &gt; 2)</div>
+                  </div>
+                </div>
+                ${renderDiagram('game', 3)}
+              </div>`
+          },
+          {
+            conceptIdx: 4,
+            duration: 5800,
+            subtitle: '結果兩家都降價，停在 (5, 5)——沒人有誘因單方面改變策略，這就是「納許均衡」(Nash Equilibrium)，也是經典的囚徒困境！',
+            render: () => `
+              <div class="flex flex-col md:flex-row items-center justify-center gap-6 w-full max-w-4xl">
+                <div class="pixel-box bg-cream-retro p-4 flex flex-col items-center gap-2 bracket-highlight anim-pop max-w-[300px]">
+                  <span class="font-mono-pixel text-xs font-black bg-[#dc2626] text-white px-2.5 py-1 rounded">★ 納許均衡 (降價, 降價)</span>
+                  <div class="speech-bubble">早知道就別打價格戰了...</div>
+                  <p class="text-xs font-bold text-center mt-1">
+                    個人理性 (各自追求最大利潤) 反而導致集體次佳結果！
+                  </p>
+                </div>
+                ${renderDiagram('game', 4)}
+              </div>`
+          }
+        ],
+        notes: {
+          terms: [
+            ['Nash Equilibrium (NE)', '納許均衡：給定對手策略下，每位參賽者都沒有誘因單方面改變自己的策略。'],
+            ['Dominant Strategy', '優勢策略：無論對手選擇什麼策略，對自己而言永遠是最佳的策略。'],
+            ['Prisoners\' Dilemma', '囚徒困境：個人理性選擇導致的納許均衡，嚴格劣於雙方合作的結果。'],
+            ['Backward Induction', '逆向歸納法：求解動態序貫賽局（決策樹）子賽局完美均衡 (SPNE) 的方法。']
+          ],
+          formulas: [
+            '找純策略納許均衡：分別劃出 A 與 B 的最佳反應 (Best Response)，雙雙被選中的格子即為 NE！',
+            '無限重複賽局中，若折現因子 δ 足夠高，可用「冷酷觸發策略」(Grim Trigger) 維持合作。'
+          ],
+          traps: [
+            '納許均衡「不一定」是帕累托效率 (Pareto Efficient) 的結果（囚徒困境就是反例）。',
+            '有些賽局沒有優勢策略，但仍可能有 1 個或多個納許均衡，甚至只有混合策略均衡。'
+          ]
+        }
+      },
+
+      {
+        id: 'ep15',
+        chapterNum: 15,
+        partTag: 'PART 7｜專題與市場失靈',
+        shortTitle: 'Ch 15 風險趨避與保險',
+        fullTitle: 'Ch 15｜風險趨避、期望效用與保險 (Risk Aversion, EU & Insurance)',
+        desc: '確定拿 $50 還是擲硬幣猜 $100？用凹型效用函數搞懂期望效用、確定等值、風險溢酬與公平保險的魔力！',
+        concepts: ['期望值的陷阱', '凹型效用函數', '三種風險態度', '確定等值與風險溢酬', '公平保險的魔力'],
+        scenes: [
+          {
+            conceptIdx: 0,
+            duration: 5400,
+            subtitle: '像素主角面臨兩難抉擇：方案A「確定拿 $50」vs 方案B「擲硬幣：50% 拿 $100、50% 拿 $0」。兩者期望值都是 $50，為何多數人選 A？',
+            render: () => `
+              <div class="flex flex-col md:flex-row items-center justify-center gap-6 w-full max-w-4xl">
+                <div class="pixel-box bg-cream-retro p-4 flex flex-col items-center gap-2.5 anim-pop max-w-[330px]">
+                  <div class="speech-bubble">期望值都是 $50，但我好怕拿到 $0...</div>
+                  <div class="flex items-center gap-3 mt-1">
+                    <div class="anim-bounce">${SPRITES.consumer(54)}</div>
+                    <div class="anim-bounce">${SPRITES.coin(36)}</div>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2 w-full text-xs font-black">
+                    <div class="bg-sage-retro p-2 rounded border-2 border-[#1a1a1a] text-center">方案 A：穩拿 $50</div>
+                    <div class="bg-amber-retro p-2 rounded border-2 border-[#1a1a1a] text-center">方案 B：50% $100 / $0</div>
+                  </div>
+                </div>
+                ${renderDiagram('risk', 0)}
+              </div>`
+          },
+          {
+            conceptIdx: 1,
+            duration: 5600,
+            subtitle: '因為財富的「邊際效用遞減」！對凹型效用函數 U(I)=√I 而言，從 $50 跌到 $0 的痛苦，遠大於從 $50 漲到 $100 的快樂，因此 U(EV) > EU！',
+            render: () => `
+              <div class="flex flex-col md:flex-row items-center justify-center gap-6 w-full max-w-4xl">
+                <div class="pixel-box bg-dblue-retro p-4 flex flex-col items-center gap-2 anim-pop max-w-[310px]">
+                  <span class="font-mono-pixel text-xs font-black bg-[#1a1a1a] text-[#e6b87d] px-2.5 py-1 rounded">期望效用理論 (U = √I)</span>
+                  <div class="bg-white border-2 border-[#1a1a1a] rounded p-2.5 font-mono-pixel text-xs font-black space-y-1 w-full">
+                    <div class="text-[#15803d]">U(EV) = √50 ≈ 7.07</div>
+                    <div class="text-[#b45309]">EU = 0.5√100 + 0.5√0 = 5.00</div>
+                  </div>
+                  <div class="text-xs font-black">U(EV) &gt; EU → 寧願穩穩拿 $50！</div>
+                </div>
+                ${renderDiagram('risk', 1)}
+              </div>`
+          },
+          {
+            conceptIdx: 2,
+            duration: 5600,
+            subtitle: '三種風險態度一次看懂：保守派（風險趨避，凹型 U\'\'<0）、計算機人（風險中立，直線 U\'\'=0）、冒險家（風險愛好，凸型 U\'\'>0）！',
+            render: () => `
+              <div class="flex flex-col md:flex-row items-center justify-center gap-5 w-full max-w-4xl">
+                <div class="pixel-box bg-cream-retro p-3.5 flex flex-col gap-2 anim-pop max-w-[340px]">
+                  <div class="grid grid-cols-3 gap-2 text-center text-[11px] font-black">
+                    <div class="bg-dblue-retro p-2 rounded border-2 border-[#1a1a1a] flex flex-col items-center">
+                      ${SPRITES.consumer(42)}
+                      <span>風險趨避</span>
+                      <span class="font-mono-pixel text-[10px]">U'' &lt; 0</span>
+                    </div>
+                    <div class="bg-sage-retro p-2 rounded border-2 border-[#1a1a1a] flex flex-col items-center">
+                      ${SPRITES.robot(42)}
+                      <span>風險中立</span>
+                      <span class="font-mono-pixel text-[10px]">U'' = 0</span>
+                    </div>
+                    <div class="bg-rose-retro p-2 rounded border-2 border-[#1a1a1a] flex flex-col items-center">
+                      ${SPRITES.adventurer(42)}
+                      <span>風險愛好</span>
+                      <span class="font-mono-pixel text-[10px]">U'' &gt; 0</span>
+                    </div>
+                  </div>
+                </div>
+                ${renderDiagram('risk', 2)}
+              </div>`
+          },
+          {
+            conceptIdx: 3,
+            duration: 5800,
+            subtitle: '把 EU 往左對到效用曲線上，對應的確定財富稱為「確定等值」(CE)！期望值與確定等值的差距就是你願意付來消除風險的「風險溢酬」RP = EV − CE！',
+            render: () => `
+              <div class="flex flex-col md:flex-row items-center justify-center gap-6 w-full max-w-4xl">
+                <div class="pixel-box bg-amber-retro p-4 flex flex-col items-center gap-2 bracket-highlight anim-pop max-w-[310px]">
+                  <span class="font-mono-pixel text-xs font-black bg-[#1a1a1a] text-[#facc15] px-2.5 py-1 rounded">★ 必考核心公式</span>
+                  <div class="bg-white border-2 border-[#1a1a1a] rounded p-2.5 font-mono-pixel text-xs font-black space-y-1 w-full">
+                    <div>U(CE) = EU（無差異確定金額）</div>
+                    <div class="text-[#dc2626]">RP = EV − CE（風險溢酬）</div>
+                  </div>
+                  <div class="text-xs font-bold text-center">例：U=√I 時，CE = 5² = $25，故 RP = $50 − $25 = $25！</div>
+                </div>
+                ${renderDiagram('risk', 3)}
+              </div>`
+          },
+          {
+            conceptIdx: 4,
+            duration: 5600,
+            subtitle: '像素小屋面臨雷電火災風險！只要購買「精算公平保險」(保費 = 預期理賠額)，雖然財富固定在 EV，但效用成功從 EU 跳升至 U(EV)！',
+            render: () => `
+              <div class="flex flex-col md:flex-row items-center justify-center gap-6 w-full max-w-4xl">
+                <div class="pixel-box bg-sage-retro p-4 flex flex-col items-center gap-2 anim-pop max-w-[310px]">
+                  <div class="speech-bubble">買了公平全險，下雨打雷也能安心睡！</div>
+                  <div class="flex items-end gap-2 mt-1 relative">
+                    <div class="relative">
+                      <div class="absolute -top-6 left-3 anim-bounce">${SPRITES.cloud(34)}</div>
+                      ${SPRITES.house(62)}
+                    </div>
+                    ${SPRITES.consumer(48)}
+                    ${SPRITES.scroll(30)}
+                  </div>
+                  <div class="font-mono-pixel text-xs font-black bg-[#1a1a1a] text-[#facc15] px-2.5 py-1 rounded">
+                    風險趨避者面對公平保險必買「全額保險」！
+                  </div>
+                </div>
+                ${renderDiagram('risk', 3)}
+              </div>`
+          }
+        ],
+        notes: {
+          terms: [
+            ['Expected Value (EV) vs Expected Utility (EU)', '期望值 EV = Σ p_i I_i（客觀金額平均）；期望效用 EU = Σ p_i U(I_i)（主觀滿意度平均）。'],
+            ['Risk Averse / Neutral / Loving', '風險趨避 (U\'\' < 0，凹型)、風險中立 (U\'\' = 0，直線)、風險愛好 (U\'\' > 0，凸型)。'],
+            ['Certainty Equivalent (CE)', '確定等值：讓決策者對「確定拿到 CE」與「參與賭局」感到無差異的金額，滿足 U(CE) = EU。'],
+            ['Risk Premium (RP) & Fair Insurance', '風險溢酬 RP = EV − CE；精算公平保險指保費等於預期理賠額，風險趨避者必選全額投保。']
+          ],
+          formulas: [
+            '期望值：EV = p · I_H + (1 − p) · I_L',
+            '期望效用：EU = p · U(I_H) + (1 − p) · U(I_L)',
+            '風險趨避判定：U(EV) > EU ⇔ CE < EV ⇔ RP = EV − CE > 0'
+          ],
+          traps: [
+            '期望效用函數（von Neumann-Morgenstern Utility）只能做「正線性轉換」(aU + b, a > 0)，不可像一般效用函數那樣隨意取平方或開根號（會改變凹凸性與風險態度）！',
+            '風險趨避者不是「絕不賭博」，只要賭局的期望報酬夠高、足以彌補風險溢酬 (RP)，依然會願意投資高風險資產！'
+          ]
+        }
+      },
+
+      {
+        id: 'ep8',
+        chapterNum: 17,
+        partTag: 'PART 7｜專題與市場失靈',
+        shortTitle: 'Ch 17 外部性與公共財',
+        fullTitle: 'Ch 17｜外部性與公共財 (Externalities & Public Goods)',
+        desc: '工廠排放黑煙污染空氣，為何自由市場會生產過量？看政府如何用「皮古稅」讓外部成本內部化！',
+        concepts: ['私人成本 MPC', '負外部性 MSC>MPC', '市場過度生產', '皮古稅 t=MEC', '公共財與搭便車'],
+        scenes: [
+          {
+            conceptIdx: 0,
+            duration: 5200,
+            subtitle: '像素工廠忙著生產商品賺錢，老闆只計算自己的原料與薪資，這叫做「邊際私人成本」(MPC)。',
+            render: () => `
+              <div class="flex flex-col md:flex-row items-center justify-center gap-6 w-full max-w-4xl">
+                <div class="pixel-box bg-cream-retro p-4 flex flex-col items-center gap-2 anim-pop max-w-[300px]">
+                  <div class="speech-bubble">只要 P = MPC，我就繼續增產！</div>
+                  <div class="flex items-end gap-2 mt-1">
+                    ${SPRITES.shopkeeper(52)}
+                    ${SPRITES.factory(68)}
+                  </div>
+                  <div class="text-xs font-black bg-sage-retro px-2.5 py-1 rounded border-2 border-[#1a1a1a]">
+                    市場均衡量：Q_m (未計入污染)
+                  </div>
+                </div>
+                ${renderDiagram('ext', 0)}
+              </div>`
+          },
+          {
+            conceptIdx: 1,
+            duration: 5500,
+            subtitle: '但煙囪冒出的黑煙害附近居民咳嗽！這筆強加給第三方的「邊際外部成本」(MEC)，讓社會總成本 MSC = MPC + MEC！',
+            render: () => `
+              <div class="flex flex-col md:flex-row items-center justify-center gap-6 w-full max-w-4xl">
+                <div class="pixel-box bg-rose-retro p-4 flex flex-col items-center gap-2 anim-pop max-w-[300px]">
+                  <div class="flex items-end gap-3">
+                    <div class="relative">
+                      <div class="absolute -top-6 left-0 anim-smoke">${SPRITES.smoke(30)}</div>
+                      <div class="absolute -top-8 left-6 anim-smoke" style="animation-delay:0.6s">${SPRITES.smoke(26)}</div>
+                      ${SPRITES.factory(64)}
+                    </div>
+                    <div class="flex flex-col items-center">
+                      <div class="speech-bubble mb-1">咳咳！空氣好差！</div>
+                      ${SPRITES.consumer2(50)}
+                    </div>
+                  </div>
+                  <div class="font-mono-pixel text-xs font-black bg-[#1a1a1a] text-white px-2.5 py-1 rounded">
+                    MSC = MPC + MEC &gt; MPC
+                  </div>
+                </div>
+                ${renderDiagram('ext', 1)}
+              </div>`
+          },
+          {
+            conceptIdx: 2,
+            duration: 5400,
+            subtitle: '因為市場忽略了污染成本，實際產量 Q_m 大於社會最適產量 Q*，出現「過度生產」與紅色三角形的無謂損失 (DWL)！',
+            render: () => `
+              <div class="flex flex-col md:flex-row items-center justify-center gap-6 w-full max-w-4xl">
+                <div class="pixel-box bg-amber-retro p-4 flex flex-col items-center gap-2 anim-pop max-w-[300px]">
+                  <span class="font-mono-pixel text-xs font-black bg-[#dc2626] text-white px-2.5 py-1 rounded">市場失靈 Market Failure</span>
+                  <div class="bg-white p-2.5 rounded border-2 border-[#1a1a1a] text-xs font-bold">
+                    負外部性 → 自由市場會<b>生產過多</b> (Q_m &gt; Q*)！<br/>
+                    正外部性（如疫苗）→ 自由市場會<b>生產不足</b> (Q_m &lt; Q*)！
+                  </div>
+                </div>
+                ${renderDiagram('ext', 2)}
+              </div>`
+          },
+          {
+            conceptIdx: 3,
+            duration: 5600,
+            subtitle: '解法來了！政府官員課徵「皮古稅」(Pigouvian Tax)，稅額剛好等於最適產量處的 MEC，讓工廠把污染成本「內部化」！',
+            render: () => `
+              <div class="flex flex-col md:flex-row items-center justify-center gap-6 w-full max-w-4xl">
+                <div class="pixel-box bg-sage-retro p-4 flex flex-col items-center gap-2 bracket-highlight anim-pop max-w-[300px]">
+                  <div class="speech-bubble">課徵皮古稅 t = MEC，還我藍天！</div>
+                  <div class="flex items-end gap-2 mt-1">
+                    ${SPRITES.gov(58)}${SPRITES.official(52)}${SPRITES.scroll(30)}
+                  </div>
+                  <div class="font-mono-pixel text-xs font-black bg-[#1a1a1a] text-[#facc15] px-3 py-1 rounded">
+                    產量降回 Q*，DWL 歸零！
+                  </div>
+                </div>
+                ${renderDiagram('ext', 3)}
+              </div>`
+          },
+          {
+            conceptIdx: 4,
+            duration: 5400,
+            subtitle: '此外，像路燈、國防這類「非敵對、非排他」的公共財 (Public Goods)，容易出現「搭便車問題」(Free-Rider Problem)，往往需要政府提供！',
+            render: () => `
+              <div class="flex flex-col md:flex-row items-center justify-center gap-6 w-full max-w-4xl">
+                <div class="pixel-box bg-dblue-retro p-4 flex flex-col items-center gap-2 anim-pop max-w-[340px]">
+                  <span class="font-mono-pixel text-xs font-black bg-[#1a1a1a] text-white px-2.5 py-1 rounded">公共財兩大特徵</span>
+                  <div class="grid grid-cols-2 gap-2 text-xs font-bold w-full">
+                    <div class="bg-cream-retro p-2 rounded border-2 border-[#1a1a1a]">
+                      <div class="font-black text-[#1d4ed8]">非敵對性 Non-rival</div>
+                      <div class="text-[11px] mt-0.5">你享受不影響別人享受</div>
+                    </div>
+                    <div class="bg-cream-retro p-2 rounded border-2 border-[#1a1a1a]">
+                      <div class="font-black text-[#1d4ed8]">非排他性 Non-excludable</div>
+                      <div class="text-[11px] mt-0.5">很難阻止沒付錢的人使用</div>
+                    </div>
+                  </div>
+                  <div class="text-xs font-black bg-white px-2.5 py-1 rounded border-2 border-[#1a1a1a]">
+                    公共財社會需求線 = 個人需求線「垂直加總」！
+                  </div>
+                </div>
+                ${renderDiagram('ext', 3)}
+              </div>`
+          }
+        ],
+        notes: {
+          terms: [
+            ['Negative Externality', '負外部性：生產或消費活動對未參與交易的第三方造成未補償的損害 (MSC > MPC)。'],
+            ['Pigouvian Tax', '皮古稅：針對產生負外部性的活動課徵 t = MEC(Q*) 的矯正稅。'],
+            ['Coase Theorem', '寇斯定理：只要財產權明確且交易成本為零，私部門協商即可自行達成效率，無關產權歸誰。'],
+            ['Public Good', '純公共財：同時具備非敵對性與非排他性，容易產生搭便車問題。']
+          ],
+          formulas: [
+            '負外部性社會最適條件：MSB = MSC = MPC + MEC',
+            '皮古稅稅額：t* = MEC(Q*)',
+            '公共財薩繆爾森條件 (Samuelson Condition)：Σ MB_i = MC（垂直加總）'
+          ],
+          traps: [
+            '一般商品市場總需求是「水平加總」(固定價格加總數量)；純公共財市場需求是「垂直加總」(固定數量加總願付價格)！',
+            '「最適污染量通常不是零」！只要減產的邊際效益大於邊際污染損害，社會仍應允許適度生產。'
+          ]
+        }
+      }
+    ];
+
+    /* =========================================================================
+       5. FULL 17-CHAPTER TEXTBOOK CURRICULUM (Besanko & Braeutigam 6th Edition)
+       ========================================================================= */
+    const CURRICULUM = [
+      {
+        part: 'PART 1｜INTRODUCTION TO MICROECONOMICS（個體經濟學導論）',
+        color: 'bg-amber-retro',
+        chapters: [
+          {
+            num: 1,
+            en: 'Analyzing Economic Problems',
+            zh: '經濟問題分析',
+            sections: ['1.1 Why Study Microeconomics?', '1.2 Three Key Analytical Tools', '1.3 Positive and Normative Analysis'],
+            relatedEp: 'ep1',
+            card: {
+              core: '個體經濟學研究稀少資源的配置，核心依賴三大分析工具：受限最適 (Constrained Optimization)、均衡分析 (Equilibrium Analysis) 與比較靜態 (Comparative Statics)。',
+              formulas: ['目標函數最大化/最小化 (Objective Function)', '外生變數 (Exogenous) vs 內生變數 (Endogenous)'],
+              trap: '「實證分析 (Positive)」探討是什麼、可被檢驗；「規範分析 (Normative)」探討應該是什麼、帶有價值判斷，別混為一談！'
+            }
+          },
+          {
+            num: 2,
+            en: 'Demand and Supply Analysis',
+            zh: '供需分析與彈性',
+            sections: ['2.1 Demand, Supply, and Market Equilibrium', '2.2 Price Elasticity of Demand', '2.3 Other Elasticities', '2.4 Elasticity in Long Run vs Short Run'],
+            epId: 'ep1'
+          }
+        ]
+      },
+      {
+        part: 'PART 2｜CONSUMER THEORY（消費者理論）',
+        color: 'bg-dblue-retro',
+        chapters: [
+          {
+            num: 3,
+            en: 'Consumer Preferences and the Concept of Utility',
+            zh: '消費者偏好與效用概念',
+            sections: ['3.1 Representations of Preferences', '3.2 Utility Functions', '3.3 Special Preferences', '3.4 Behavioral Aspects of Choice'],
+            relatedEp: 'ep2',
+            card: {
+              core: '理性偏好須滿足完備性 (Completeness) 與遞移性 (Transitivity)。效用函數是「序數」(Ordinal) 概念，只重排序高低，不重絕對數值倍數。',
+              formulas: ['邊際效用 MU_x = ∂U / ∂X', '邊際替代率 MRS_{x,y} = MU_x / MU_y'],
+              trap: '任何嚴格遞增函數轉換（如將 U 平方或加 100）都不會改變無異曲線形狀與最適選擇！'
+            }
+          },
+          {
+            num: 4,
+            en: 'Consumer Choice',
+            zh: '消費者選擇與最適決策',
+            sections: ['4.1 The Budget Constraint', '4.2 Optimal Choice', '4.3 Composite Goods', '4.4 Revealed Preference', '4.5 Lagrange Multipliers'],
+            epId: 'ep2'
+          },
+          {
+            num: 5,
+            en: 'The Theory of Demand',
+            zh: '需求理論（替代與所得效果）',
+            sections: ['5.1 Optimal Choice and Demand', '5.2 Substitution Effect & Income Effect', '5.3 Consumer Surplus', '5.4 Market Demand', '5.5 Labor & Leisure'],
+            epId: 'ep3'
+          }
+        ]
+      },
+      {
+        part: 'PART 3｜PRODUCTION AND COST THEORY（生產與成本理論）',
+        color: 'bg-sage-retro',
+        chapters: [
+          {
+            num: 6,
+            en: 'Inputs and Production Functions',
+            zh: '投入與生產函數',
+            sections: ['6.1 Production Functions', '6.2 Single Input', '6.3 Multiple Inputs', '6.4 Substitutability', '6.5 Returns to Scale', '6.6 Technological Progress'],
+            epId: 'ep4'
+          },
+          {
+            num: 7,
+            en: 'Costs and Cost Minimization',
+            zh: '成本概念與成本極小化',
+            sections: ['7.1 Cost Concepts', '7.2 The Cost-Minimization Problem', '7.3 Comparative Statics', '7.4 Short-Run Cost Minimization', '7.5 Lagrange Multipliers'],
+            epId: 'ep4'
+          },
+          {
+            num: 8,
+            en: 'Cost Curves',
+            zh: '短期與長期成本曲線',
+            sections: ['8.1 Long-Run Cost Curves', '8.2 Short-Run Cost Curves', '8.3 Special Topics in Cost', '8.4 Estimating Cost Functions'],
+            epId: 'ep4'
+          }
+        ]
+      },
+      {
+        part: 'PART 4｜PERFECT COMPETITION（完全競爭市場）',
+        color: 'bg-cream-retro',
+        chapters: [
+          {
+            num: 9,
+            en: 'Perfectly Competitive Markets',
+            zh: '完全競爭市場均衡',
+            sections: ['9.1 What is Perfect Competition?', '9.2 Profit Maximization', '9.3 Short-Run Equilibrium', '9.4 Long-Run Equilibrium', '9.5 Economic Rent & PS'],
+            epId: 'ep5'
+          },
+          {
+            num: 10,
+            en: 'Competitive Markets: Applications',
+            zh: '競爭市場應用（稅賦、價格管制、關稅）',
+            sections: ['10.1 Invisible Hand, Taxes & Subsidies', '10.2 Price Ceilings & Floors', '10.3 Production Quotas', '10.4 Price Supports', '10.5 Import Quotas & Tariffs'],
+            epId: 'ep5'
+          }
+        ]
+      },
+      {
+        part: 'PART 5｜MARKET POWER（市場力量）',
+        color: 'bg-rose-retro',
+        chapters: [
+          {
+            num: 11,
+            en: 'Monopoly and Monopsony',
+            zh: '獨占與獨買市場',
+            sections: ['11.1 Profit Maximization', '11.2 Importance of Elasticity', '11.3 Comparative Statics', '11.4 Multiplant Monopoly', '11.5 Welfare Economics', '11.7 Monopsony'],
+            epId: 'ep6'
+          },
+          {
+            num: 12,
+            en: 'Capturing Surplus',
+            zh: '榨取剩餘與價格歧視',
+            sections: ['12.1 Capturing Surplus', '12.2 First-Degree PD', '12.3 Second-Degree PD', '12.4 Third-Degree PD', '12.5 Tying', '12.6 Advertising'],
+            epId: 'ep6'
+          }
+        ]
+      },
+      {
+        part: 'PART 6｜IMPERFECT COMPETITION & STRATEGIC BEHAVIOR（不完全競爭與策略）',
+        color: 'bg-dblue-retro',
+        chapters: [
+          {
+            num: 13,
+            en: 'Market Structure and Competition',
+            zh: '市場結構與寡占競爭（Cournot & Bertrand）',
+            sections: ['13.1 Measuring Market Structure (HHI)', '13.2 Oligopoly (Cournot, Bertrand, Stackelberg)', '13.3 Dominant Firm', '13.5 Monopolistic Competition'],
+            epId: 'ep13'
+          },
+          {
+            num: 14,
+            en: 'Game Theory and Strategic Behavior',
+            zh: '賽局理論與策略行為',
+            sections: ['14.1 Concept of Nash Equilibrium', '14.2 Repeated Prisoners\' Dilemma', '14.3 Sequential-Move Games & Strategic Moves'],
+            epId: 'ep7'
+          }
+        ]
+      },
+      {
+        part: 'PART 7｜SPECIAL TOPICS（專題與市場失靈）',
+        color: 'bg-sage-retro',
+        chapters: [
+          {
+            num: 15,
+            en: 'Risk and Information',
+            zh: '風險趨避、期望效用與保險',
+            sections: ['15.1 Describing Risky Outcomes', '15.2 Evaluating Risky Outcomes (Expected Utility)', '15.3 Bearing and Eliminating Risk (Insurance)', '15.5 Auctions'],
+            epId: 'ep15'
+          },
+          {
+            num: 16,
+            en: 'General Equilibrium Theory',
+            zh: '一般均衡理論與福利定理',
+            sections: ['16.1 Two Markets', '16.2 Many Markets', '16.4 Efficiency of Competitive Markets', '16.5 Gains from Free Trade'],
+            relatedEp: 'ep5',
+            card: {
+              core: '同時分析多個相互關聯市場的均衡（Edgeworth Box），並透過福利經濟學第一定理證明：完全競爭均衡必為帕累托有效率 (Pareto Efficient)。',
+              formulas: ['交換效率：MRS_A = MRS_B', '生產效率：MRTS_X = MRTS_Y', '全面效率：MRS = MRT'],
+              trap: '福利第一定理保證「效率」，但不保證「公平」；福利第二定理指出可透過一次性定額移轉重分配達成任意效率點。'
+            }
+          },
+          {
+            num: 17,
+            en: 'Externalities and Public Goods',
+            zh: '外部性與公共財',
+            sections: ['17.1 Introduction', '17.2 Externalities (Pigouvian Tax & Coase)', '17.3 Public Goods'],
+            epId: 'ep8'
+          }
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       6. APPLICATION STATE & VIDEO PLAYER ENGINE
+       ========================================================================= */
+    let currentMode = 'video';
+    let currentEpIndex = 0;
+    let currentSceneIndex = 0;
+    let isPlaying = false;
+    let playbackSpeed = 1.0;
+    let sceneElapsed = 0;
+    let lastTick = null;
+    let rafId = null;
+
+    // Helper to safely retrieve the currently active episode
+    function getEp() {
+      return EPISODES[currentEpIndex] || EPISODES[0];
+    }
+
+    // Sandbox reactive state
+    const sbState = {
+      ep1: { dShift: 0, sShift: 0, price: 100 },
+      ep2: { income: 1000, px: 100, py: 200 },
+      ep3: { pxDrop: 40, goodType: 'normal' },
+      ep4: { workers: 4, wage: 100 },
+      ep5: { tax: 30 },
+      ep6: { mc: 40, slope: 1.0 },
+      ep13: { mode: 'cournot', a: 120, mc: 20, q1: 20, q2: 45, p1: 90, p2: 85, round: 1 },
+      ep7: { aChoice: 'low', bChoice: 'low', cheatPayoff: 14 },
+      ep15: { alpha: 0.5, p: 0.5, iH: 100, iL: 10 },
+      ep8: { pTax: 20 }
+    };
+
+    function convergeCournot() {
+      playBlip('complete');
+      const s = sbState.ep13;
+      const qStar = Math.round(((s.a - s.mc) / 3) * 10) / 10;
+      s.q1 = qStar;
+      s.q2 = qStar;
+      renderSandbox();
+    }
+
+    function stepBertrand() {
+      playBlip('click');
+      const s = sbState.ep13;
+      const mc = 20;
+      if (s.p1 <= mc && s.p2 <= mc) return;
+      if (s.p1 >= s.p2) {
+        s.p1 = Math.max(mc, s.p2 - 5);
+      } else {
+        s.p2 = Math.max(mc, s.p1 - 5);
+      }
+      s.round++;
+      renderSandbox();
+    }
+
+    function setMode(mode) {
+      playBlip('click');
+      currentMode = mode;
+      if (mode !== 'video' && isPlaying) {
+        pauseVideo();
+      }
+      ['video', 'sandbox', 'notes', 'toc'].forEach(m => {
+        document.getElementById(`view-${m}`).classList.toggle('hidden', m !== mode);
+        document.getElementById(`view-${m}`).classList.toggle('flex', m === mode);
+        const tab = document.getElementById(`tab-${m}`);
+        if (m === mode) {
+          tab.className = 'pixel-btn px-2.5 sm:px-3.5 py-1.5 text-xs sm:text-sm font-black flex items-center gap-1.5 bg-amber-retro text-[#1a1a1a]';
+        } else {
+          tab.className = 'pixel-btn px-2.5 sm:px-3.5 py-1.5 text-xs sm:text-sm font-bold flex items-center gap-1.5 bg-[#2a323d] text-slate-100';
+        }
+      });
+      document.getElementById('episode-ribbon').classList.toggle('hidden', mode === 'toc');
+
+      if (mode === 'sandbox') renderSandbox();
+      if (mode === 'notes') renderNotes();
+      if (mode === 'toc') renderTOC();
+    }
+
+    function selectEpisode(epIdx, autoPlay = false) {
+      playBlip('scene');
+      currentEpIndex = epIdx;
+      currentSceneIndex = 0;
+      sceneElapsed = 0;
+      pauseVideo();
+      renderEpisodeRibbon();
+      renderCurrentScene();
+      if (currentMode === 'sandbox') renderSandbox();
+      if (currentMode === 'notes') renderNotes();
+      if (autoPlay) {
+        document.getElementById('play-overlay').classList.add('hidden');
+        playVideo();
+      } else {
+        document.getElementById('play-overlay').classList.remove('hidden');
+        document.getElementById('play-overlay-text').textContent = `播放 ${getEp().shortTitle} 動畫`;
+      }
+    }
+
+    function renderEpisodeRibbon() {
+      const container = document.getElementById('episode-pills');
+      container.innerHTML = EPISODES.map((ep, idx) => {
+        const active = idx === currentEpIndex;
+        return `
+          <button onclick="selectEpisode(${idx}, false)"
+            class="shrink-0 px-3 py-1.5 rounded-md text-xs font-black border-2 border-[#111] transition-all cursor-pointer ${
+              active
+                ? 'bg-[#e6b87d] text-[#1a1a1a] shadow-[3px_3px_0_#000]'
+                : 'bg-[#252c36] text-slate-200 hover:bg-[#323b48]'
+            }">
+            EP${idx + 1}・${ep.shortTitle}
+          </button>`;
+      }).join('');
+    }
+
+    function renderCurrentScene() {
+      const ep = getEp();
+      const scene = ep.scenes[currentSceneIndex];
+
+      // Update Top HUD Concept Pills
+      const pillsEl = document.getElementById('stage-concept-pills');
+      pillsEl.innerHTML = ep.concepts.map((c, i) => {
+        const isActive = i === scene.conceptIdx;
+        return `
+          <span class="px-2.5 py-1 text-[11px] sm:text-xs font-black rounded border-2 border-[#1a1a1a] shadow-[2px_2px_0_#1a1a1a] transition-all ${
+            isActive ? 'bg-[#facc15] text-[#1a1a1a] scale-105' : 'bg-[#d4dce3]/90 text-[#1a1a1a]/80'
+          }">${c}</span>`;
+      }).join('');
+
+      // Badges & info
+      const epNumStr = String(currentEpIndex + 1).padStart(2, '0');
+      document.getElementById('stage-ep-badge').textContent = `EP ${epNumStr}｜CH ${ep.chapterNum}`;
+      document.getElementById('ep-part-tag').textContent = ep.partTag;
+      document.getElementById('ep-full-title').textContent = ep.fullTitle;
+      document.getElementById('ep-short-desc').textContent = ep.desc;
+
+      // Render Scene Content
+      document.getElementById('stage-scene-content').innerHTML = scene.render();
+      document.getElementById('stage-subtitle').textContent = scene.subtitle;
+      document.getElementById('scene-counter').textContent = `Scene ${currentSceneIndex + 1} / ${ep.scenes.length}`;
+
+      // Render Timeline Markers
+      const markersEl = document.getElementById('timeline-markers');
+      const total = ep.scenes.length;
+      markersEl.innerHTML = ep.scenes.map((_, i) => {
+        const pct = (i / total) * 100;
+        return `<div style="left:${pct}%" class="absolute top-1/2 -translate-y-1/2 w-1.5 h-3.5 bg-[#111] border border-[#e6b87d] rounded-xs"></div>`;
+      }).join('');
+
+      updateTimelineBar();
+    }
+
+    function updateTimelineBar() {
+      const ep = getEp();
+      const total = ep.scenes.length;
+      const sceneDur = ep.scenes[currentSceneIndex].duration;
+      const frac = Math.min(1, sceneElapsed / sceneDur);
+      const pct = ((currentSceneIndex + frac) / total) * 100;
+      document.getElementById('timeline-fill').style.width = `${pct}%`;
+    }
+
+    function startFromOverlay() {
+      document.getElementById('play-overlay').classList.add('hidden');
+      playVideo();
+    }
+
+    function playVideo() {
+      const ep = getEp();
+      if (currentSceneIndex === ep.scenes.length - 1 && sceneElapsed >= ep.scenes[currentSceneIndex].duration) {
+        currentSceneIndex = 0;
+        sceneElapsed = 0;
+        renderCurrentScene();
+      }
+      isPlaying = true;
+      document.getElementById('play-overlay').classList.add('hidden');
+      document.getElementById('play-icon').textContent = '⏸';
+      document.getElementById('play-label').textContent = '暫停';
+      document.getElementById('live-dot').className = 'w-2 h-2 rounded-full bg-emerald-400 inline-block animate-ping';
+      lastTick = performance.now();
+      playBlip('click');
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(videoLoop);
+    }
+
+    function pauseVideo() {
+      isPlaying = false;
+      document.getElementById('play-icon').textContent = '▶';
+      document.getElementById('play-label').textContent = '播放';
+      document.getElementById('live-dot').className = 'w-2 h-2 rounded-full bg-amber-400 inline-block';
+      cancelAnimationFrame(rafId);
+    }
+
+    function togglePlay() {
+      if (isPlaying) pauseVideo();
+      else playVideo();
+    }
+
+    function videoLoop(now) {
+      if (!isPlaying) return;
+      const dt = (now - lastTick) * playbackSpeed;
+      lastTick = now;
+      sceneElapsed += dt;
+
+      const ep = getEp();
+      const curDur = ep.scenes[currentSceneIndex].duration;
+      if (sceneElapsed >= curDur) {
+        if (currentSceneIndex < ep.scenes.length - 1) {
+          currentSceneIndex++;
+          sceneElapsed = 0;
+          playBlip('scene');
+          renderCurrentScene();
+        } else {
+          sceneElapsed = curDur;
+          updateTimelineBar();
+          pauseVideo();
+          playBlip('complete');
+          document.getElementById('play-overlay').classList.remove('hidden');
+          document.getElementById('play-overlay-text').textContent = '↺ 重播本集動畫';
+          return;
+        }
+      }
+      updateTimelineBar();
+      rafId = requestAnimationFrame(videoLoop);
+    }
+
+    function nextScene() {
+      const ep = getEp();
+      if (currentSceneIndex < ep.scenes.length - 1) {
+        currentSceneIndex++;
+        sceneElapsed = 0;
+        playBlip('scene');
+        renderCurrentScene();
+      }
+    }
+
+    function prevScene() {
+      if (currentSceneIndex > 0) {
+        currentSceneIndex--;
+        sceneElapsed = 0;
+        playBlip('scene');
+        renderCurrentScene();
+      } else {
+        sceneElapsed = 0;
+        updateTimelineBar();
+      }
+    }
+
+    function replayEpisode() {
+      currentSceneIndex = 0;
+      sceneElapsed = 0;
+      renderCurrentScene();
+      playVideo();
+    }
+
+    function seekTimeline(e) {
+      const rect = document.getElementById('timeline-track').getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(0.999, (e.clientX - rect.left) / rect.width));
+      const ep = getEp();
+      const total = ep.scenes.length;
+      const targetScene = Math.floor(ratio * total);
+      const subRatio = (ratio * total) - targetScene;
+      currentSceneIndex = targetScene;
+      sceneElapsed = subRatio * ep.scenes[targetScene].duration;
+      playBlip('click');
+      renderCurrentScene();
+    }
+
+    function cycleSpeed() {
+      const speeds = [0.75, 1.0, 1.5];
+      const idx = (speeds.indexOf(playbackSpeed) + 1) % speeds.length;
+      playbackSpeed = speeds[idx];
+      document.getElementById('btn-speed').textContent = `${playbackSpeed.toFixed(playbackSpeed === 1 ? 1 : 2).replace(/\.00$/, '.0')}x`;
+      playBlip('click');
+    }
+
+    /* =========================================================================
+       7. INTERACTIVE SANDBOXES (All 8 Episodes)
+       ========================================================================= */
+    function renderSandbox() {
+      const ep = getEp();
+      document.getElementById('sandbox-title').textContent = `🧪 ${ep.shortTitle}｜互動實驗室`;
+      const container = document.getElementById('sandbox-content');
+
+      if (ep.id === 'ep1') {
+        const s = sbState.ep1;
+        // Qd = 100 + dShift - 0.5*P ; Qs = sShift + 0.5*P
+        const eqP = Math.round(100 + s.dShift - s.sShift);
+        const eqQ = Math.round(50 + 0.5 * s.dShift + 0.5 * s.sShift);
+        const qd = Math.max(0, Math.round(100 + s.dShift - 0.5 * s.price));
+        const qs = Math.max(0, Math.round(s.sShift + 0.5 * s.price));
+        const diff = qd - qs;
+        const status = diff > 3 ? `超額需求 Shortage (+${diff})` : diff < -3 ? `超額供給 Surplus (${diff})` : '★ 市場均衡！';
+        const badgeBg = diff > 3 ? 'bg-dblue-retro' : diff < -3 ? 'bg-rose-retro' : 'bg-sage-retro';
+        const buyerCount = Math.max(1, Math.min(5, Math.round(qd / 20)));
+
+        // SVG coords: Q in [0, 120] -> x [30, 210]; P in [0, 200] -> y [150, 20]
+        const pxToX = q => 30 + (q / 120) * 180;
+        const pyToY = p => 150 - (p / 200) * 130;
+
+        container.innerHTML = `
+          <div class="lg:col-span-5 pixel-box bg-cream-retro p-4 flex flex-col gap-3.5">
+            <h3 class="font-black text-base border-b-2 border-[#1a1a1a] pb-1.5">調整市場參數</h3>
+            <div>
+              <div class="flex justify-between text-xs font-black mb-1"><span>市場價格 Price (P)</span><span class="font-mono-pixel text-[#b45309]">$${s.price}</span></div>
+              <input type="range" min="30" max="170" step="5" value="${s.price}" oninput="sbState.ep1.price=+this.value; renderSandbox()" class="w-full pixel-slider"/>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-black mb-1"><span>需求線平移 (Demand Shift)</span><span class="font-mono-pixel text-[#2563eb]">${s.dShift >= 0 ? '+' : ''}${s.dShift}</span></div>
+              <input type="range" min="-30" max="30" step="5" value="${s.dShift}" oninput="sbState.ep1.dShift=+this.value; renderSandbox()" class="w-full pixel-slider"/>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-black mb-1"><span>供給線平移 (Supply Shift)</span><span class="font-mono-pixel text-[#15803d]">${s.sShift >= 0 ? '+' : ''}${s.sShift}</span></div>
+              <input type="range" min="-30" max="30" step="5" value="${s.sShift}" oninput="sbState.ep1.sShift=+this.value; renderSandbox()" class="w-full pixel-slider"/>
+            </div>
+            <div class="pixel-box-sm ${badgeBg} p-3 text-xs font-black space-y-1">
+              <div class="text-sm">${status}</div>
+              <div class="font-mono-pixel">目前 Qd = ${qd} 杯 ｜ Qs = ${qs} 杯</div>
+              <div class="font-mono-pixel">理論均衡：P* = $${eqP}, Q* = ${eqQ} 杯</div>
+            </div>
+            <div class="flex items-center justify-between bg-white border-2 border-[#1a1a1a] rounded p-2">
+              <div class="flex -space-x-2">${Array(buyerCount).fill(SPRITES.consumer(38)).join('')}</div>
+              <span class="text-xs font-black">排隊買家：${buyerCount} 群</span>
+            </div>
+          </div>
+          <div class="lg:col-span-7 pixel-box bg-[#f8f6ee] p-4 flex flex-col items-center justify-center">
+            <svg viewBox="0 0 240 175" class="w-full max-w-[440px]">
+              <line x1="30" y1="15" x2="30" y2="150" stroke="#1a1a1a" stroke-width="2.5"/>
+              <line x1="30" y1="150" x2="220" y2="150" stroke="#1a1a1a" stroke-width="2.5"/>
+              <text x="12" y="20" font-size="11" font-weight="800">P</text>
+              <text x="215" y="165" font-size="11" font-weight="800">Q</text>
+              <!-- Demand -->
+              <line x1="${pxToX(Math.max(0, 100 + s.dShift - 90))}" y1="${pyToY(180)}" x2="${pxToX(Math.min(120, 100 + s.dShift - 10))}" y2="${pyToY(20)}" stroke="#2563eb" stroke-width="3.5"/>
+              <!-- Supply -->
+              <line x1="${pxToX(Math.max(0, s.sShift + 10))}" y1="${pyToY(20)}" x2="${pxToX(Math.min(120, s.sShift + 90))}" y2="${pyToY(180)}" stroke="#16a34a" stroke-width="3.5"/>
+              <!-- Current Price Line -->
+              <line x1="30" y1="${pyToY(s.price)}" x2="215" y2="${pyToY(s.price)}" stroke="#dc2626" stroke-width="2" stroke-dasharray="5 3"/>
+              <text x="3" y="${pyToY(s.price) + 4}" font-size="10" font-weight="800" fill="#dc2626">$${s.price}</text>
+              <!-- Equilibrium Dot -->
+              <circle cx="${pxToX(eqQ)}" cy="${pyToY(eqP)}" r="5.5" fill="#facc15" stroke="#1a1a1a" stroke-width="2"/>
+            </svg>
+          </div>`;
+      } else if (ep.id === 'ep2') {
+        const s = sbState.ep2;
+        // Cobb-Douglas U = X^0.5 * Y^0.5 -> X* = 0.5*I/Px, Y* = 0.5*I/Py
+        const xOpt = (0.5 * s.income) / s.px;
+        const yOpt = (0.5 * s.income) / s.py;
+        const maxX = s.income / s.px;
+        const maxY = s.income / s.py;
+        const util = Math.sqrt(xOpt * yOpt).toFixed(2);
+        const toX = x => 30 + Math.min(185, (x / 20) * 180);
+        const toY = y => 150 - Math.min(130, (y / 12) * 125);
+
+        container.innerHTML = `
+          <div class="lg:col-span-5 pixel-box bg-cream-retro p-4 flex flex-col gap-3.5">
+            <h3 class="font-black text-base border-b-2 border-[#1a1a1a] pb-1.5">調整預算與咖啡價格</h3>
+            <div>
+              <div class="flex justify-between text-xs font-black mb-1"><span>所得 Income (I)</span><span class="font-mono-pixel text-[#15803d]">$${s.income}</span></div>
+              <input type="range" min="400" max="1600" step="100" value="${s.income}" oninput="sbState.ep2.income=+this.value; renderSandbox()" class="w-full pixel-slider"/>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-black mb-1"><span>咖啡價格 Px</span><span class="font-mono-pixel text-[#b45309]">$${s.px}</span></div>
+              <input type="range" min="50" max="200" step="10" value="${s.px}" oninput="sbState.ep2.px=+this.value; renderSandbox()" class="w-full pixel-slider"/>
+            </div>
+            <div class="pixel-box-sm bg-sage-retro p-3 text-xs font-black space-y-1">
+              <div class="text-sm">★ 最適消費組合 (U = √XY)</div>
+              <div class="font-mono-pixel">咖啡 X* = ${xOpt.toFixed(1)} 杯 ｜ 蛋糕 Y* = ${yOpt.toFixed(1)} 塊</div>
+              <div class="font-mono-pixel">預算線斜率 −Px/Py = −${(s.px / s.py).toFixed(2)}</div>
+              <div class="font-mono-pixel">最高效用 U* = ${util}</div>
+            </div>
+          </div>
+          <div class="lg:col-span-7 pixel-box bg-[#f8f6ee] p-4 flex flex-col items-center justify-center">
+            <svg viewBox="0 0 240 175" class="w-full max-w-[440px]">
+              <line x1="30" y1="15" x2="30" y2="150" stroke="#1a1a1a" stroke-width="2.5"/>
+              <line x1="30" y1="150" x2="220" y2="150" stroke="#1a1a1a" stroke-width="2.5"/>
+              <text x="6" y="20" font-size="10" font-weight="800">蛋糕Y</text>
+              <text x="195" y="165" font-size="10" font-weight="800">咖啡X</text>
+              <!-- Budget Line -->
+              <line x1="${toX(0)}" y1="${toY(maxY)}" x2="${toX(maxX)}" y2="${toY(0)}" stroke="#1a1a1a" stroke-width="3"/>
+              <!-- Optimal Tangency Point -->
+              <line x1="30" y1="${toY(yOpt)}" x2="${toX(xOpt)}" y2="${toY(yOpt)}" stroke="#16a34a" stroke-width="1.8" stroke-dasharray="4 3"/>
+              <line x1="${toX(xOpt)}" y1="${toY(yOpt)}" x2="${toX(xOpt)}" y2="150" stroke="#16a34a" stroke-width="1.8" stroke-dasharray="4 3"/>
+              <circle cx="${toX(xOpt)}" cy="${toY(yOpt)}" r="6" fill="#facc15" stroke="#1a1a1a" stroke-width="2"/>
+              <text x="${toX(xOpt) + 8}" y="${toY(yOpt) - 6}" font-size="10" font-weight="800" fill="#15803d">(${xOpt.toFixed(1)}, ${yOpt.toFixed(1)})</text>
+            </svg>
+          </div>`;
+      } else if (ep.id === 'ep3') {
+        const s = sbState.ep3;
+        const se = Math.round(s.pxDrop * 0.6);
+        const ie = s.goodType === 'normal' ? Math.round(s.pxDrop * 0.45) : -Math.round(s.pxDrop * 0.35);
+        const total = se + ie;
+        container.innerHTML = `
+          <div class="lg:col-span-5 pixel-box bg-cream-retro p-4 flex flex-col gap-3.5">
+            <h3 class="font-black text-base border-b-2 border-[#1a1a1a] pb-1.5">拆解降價後的 SE 與 IE</h3>
+            <div>
+              <div class="flex justify-between text-xs font-black mb-1"><span>咖啡降價幅度 (Px ↓)</span><span class="font-mono-pixel text-[#15803d]">-${s.pxDrop}%</span></div>
+              <input type="range" min="10" max="60" step="5" value="${s.pxDrop}" oninput="sbState.ep3.pxDrop=+this.value; renderSandbox()" class="w-full pixel-slider"/>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="sbState.ep3.goodType='normal'; renderSandbox()" class="flex-1 pixel-btn py-2 text-xs font-black ${s.goodType === 'normal' ? 'bg-sage-retro' : 'bg-white'}">正常財 (Normal)</button>
+              <button onclick="sbState.ep3.goodType='inferior'; renderSandbox()" class="flex-1 pixel-btn py-2 text-xs font-black ${s.goodType === 'inferior' ? 'bg-rose-retro' : 'bg-white'}">劣等財 (Inferior)</button>
+            </div>
+            <div class="pixel-box-sm bg-amber-retro p-3 text-xs font-black space-y-1.5 font-mono-pixel">
+              <div>替代效果 SE：+${se} 單位（永遠為正！）</div>
+              <div>所得效果 IE：${ie >= 0 ? '+' : ''}${ie} 單位</div>
+              <div class="border-t-2 border-[#1a1a1a] pt-1 text-sm">總效果 Total：+${total} 單位</div>
+            </div>
+          </div>
+          <div class="lg:col-span-7 pixel-box bg-[#f8f6ee] p-5 flex flex-col justify-center gap-4">
+            <div class="text-xs font-black text-[#1a1a1a]">消費量變化視覺條 (單位)</div>
+            <div class="space-y-3">
+              <div>
+                <div class="text-xs font-bold mb-1">替代效果 (SE)</div>
+                <div class="h-7 bg-[#e2e8f0] border-2 border-[#1a1a1a] rounded overflow-hidden">
+                  <div class="h-full bg-[#3b82f6] flex items-center px-2 text-xs font-black text-white" style="width:${Math.min(100, se * 2.4)}%">+${se}</div>
+                </div>
+              </div>
+              <div>
+                <div class="text-xs font-bold mb-1">所得效果 (IE)</div>
+                <div class="h-7 bg-[#e2e8f0] border-2 border-[#1a1a1a] rounded overflow-hidden">
+                  <div class="h-full ${ie >= 0 ? 'bg-[#16a34a]' : 'bg-[#dc2626]'} flex items-center px-2 text-xs font-black text-white" style="width:${Math.min(100, Math.abs(ie) * 2.4)}%">${ie >= 0 ? '+' : ''}${ie}</div>
+                </div>
+              </div>
+              <div>
+                <div class="text-xs font-bold mb-1">總效果 (SE + IE)</div>
+                <div class="h-8 bg-[#e2e8f0] border-2 border-[#1a1a1a] rounded overflow-hidden">
+                  <div class="h-full bg-[#d97706] flex items-center px-2 text-xs font-black text-white" style="width:${Math.min(100, total * 1.5)}%">+${total}</div>
+                </div>
+              </div>
+            </div>
+          </div>`;
+      } else if (ep.id === 'ep4') {
+        const s = sbState.ep4;
+        // Q = 20 * sqrt(L), FC = 300, VC = wage * L
+        const q = +(20 * Math.sqrt(s.workers)).toFixed(1);
+        const mpl = +(10 / Math.sqrt(s.workers)).toFixed(2);
+        const tc = 300 + s.wage * s.workers;
+        const ac = +(tc / q).toFixed(1);
+        const mc = +(s.wage / mpl).toFixed(1);
+
+        container.innerHTML = `
+          <div class="lg:col-span-5 pixel-box bg-cream-retro p-4 flex flex-col gap-3.5">
+            <h3 class="font-black text-base border-b-2 border-[#1a1a1a] pb-1.5">像素工廠生產模擬</h3>
+            <div>
+              <div class="flex justify-between text-xs font-black mb-1"><span>雇用員工數 Workers (L)</span><span class="font-mono-pixel text-[#2563eb]">${s.workers} 人</span></div>
+              <input type="range" min="1" max="12" step="1" value="${s.workers}" oninput="sbState.ep4.workers=+this.value; renderSandbox()" class="w-full pixel-slider"/>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-black mb-1"><span>每人薪資 Wage (w)</span><span class="font-mono-pixel text-[#b45309]">$${s.wage}</span></div>
+              <input type="range" min="50" max="200" step="10" value="${s.wage}" oninput="sbState.ep4.wage=+this.value; renderSandbox()" class="w-full pixel-slider"/>
+            </div>
+            <div class="pixel-box-sm bg-sage-retro p-3 text-xs font-black space-y-1 font-mono-pixel">
+              <div>總產量 Q = ${q} 件 ｜ 邊際產量 MP_L = ${mpl}</div>
+              <div>平均成本 AC = $${ac} ｜ 邊際成本 MC = $${mc}</div>
+              <div class="text-[#14532d] pt-1">${mc < ac ? 'MC < AC → AC 正在下降！' : 'MC > AC → 進入遞增段，AC 上升！'}</div>
+            </div>
+          </div>
+          <div class="lg:col-span-7 pixel-box bg-[#f8f6ee] p-4 flex flex-col items-center justify-center gap-3">
+            <div class="flex items-end gap-2 flex-wrap justify-center">
+              ${Array(Math.min(8, s.workers)).fill(SPRITES.worker(44)).join('')}
+              ${SPRITES.factory(68)}
+            </div>
+            <div class="text-xs font-black bg-amber-retro px-3 py-1.5 rounded border-2 border-[#1a1a1a]">
+              公式驗證：MC = w / MP_L = ${s.wage} / ${mpl} ≈ $${mc}
+            </div>
+          </div>`;
+      } else if (ep.id === 'ep5') {
+        const t = sbState.ep5.tax;
+        // Qd = 100 - P, Qs = P -> Free eq: P*=50, Q*=50
+        const qTax = Math.max(0, 50 - 0.5 * t);
+        const pb = 50 + 0.5 * t;
+        const ps = 50 - 0.5 * t;
+        const rev = Math.round(t * qTax);
+        const dwl = Math.round(0.5 * t * (50 - qTax));
+        const cs = Math.round(0.5 * (100 - pb) * qTax);
+        const psArea = Math.round(0.5 * ps * qTax);
+
+        container.innerHTML = `
+          <div class="lg:col-span-5 pixel-box bg-cream-retro p-4 flex flex-col gap-3.5">
+            <h3 class="font-black text-base border-b-2 border-[#1a1a1a] pb-1.5">從量稅福利計算機</h3>
+            <div>
+              <div class="flex justify-between text-xs font-black mb-1"><span>每單位從量稅 Excise Tax (t)</span><span class="font-mono-pixel text-[#dc2626]">$${t}</span></div>
+              <input type="range" min="0" max="60" step="2" value="${t}" oninput="sbState.ep5.tax=+this.value; renderSandbox()" class="w-full pixel-slider"/>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-xs font-black font-mono-pixel">
+              <div class="bg-dblue-retro p-2.5 rounded border-2 border-[#1a1a1a]">消費者剩餘 CS<br/><span class="text-base">$${cs}</span></div>
+              <div class="bg-sage-retro p-2.5 rounded border-2 border-[#1a1a1a]">生產者剩餘 PS<br/><span class="text-base">$${psArea}</span></div>
+              <div class="bg-amber-retro p-2.5 rounded border-2 border-[#1a1a1a]">政府稅收 Tax<br/><span class="text-base">$${rev}</span></div>
+              <div class="bg-rose-retro p-2.5 rounded border-2 border-[#1a1a1a]">無謂損失 DWL<br/><span class="text-base text-[#7f1d1d]">$${dwl}</span></div>
+            </div>
+            <div class="text-xs font-bold text-slate-700">觀察：當稅率加倍時，DWL 會變成原本的 <b>4 倍</b> (與 t² 成正比)！</div>
+          </div>
+          <div class="lg:col-span-7 pixel-box bg-[#f8f6ee] p-4 flex items-center justify-center">
+            <svg viewBox="0 0 240 175" class="w-full max-w-[420px]">
+              <line x1="30" y1="15" x2="30" y2="150" stroke="#1a1a1a" stroke-width="2.5"/>
+              <line x1="30" y1="150" x2="220" y2="150" stroke="#1a1a1a" stroke-width="2.5"/>
+              <!-- Tax Revenue Rect -->
+              <rect x="30" y="${150 - pb * 1.25}" width="${qTax * 1.8}" height="${(pb - ps) * 1.25}" fill="#e6b87d" opacity="0.75"/>
+              <!-- DWL Triangle -->
+              <polygon points="${30 + qTax * 1.8},${150 - pb * 1.25} ${30 + 50 * 1.8},${150 - 50 * 1.25} ${30 + qTax * 1.8},${150 - ps * 1.25}" fill="#ef4444" opacity="0.8"/>
+              <!-- S & D -->
+              <line x1="30" y1="25" x2="210" y2="150" stroke="#2563eb" stroke-width="3"/>
+              <line x1="30" y1="150" x2="210" y2="25" stroke="#16a34a" stroke-width="3"/>
+              <text x="6" y="${150 - pb * 1.25 + 4}" font-size="9.5" font-weight="800" fill="#dc2626">$${pb}</text>
+              <text x="6" y="${150 - ps * 1.25 + 4}" font-size="9.5" font-weight="800" fill="#15803d">$${ps}</text>
+            </svg>
+          </div>`;
+      } else if (ep.id === 'ep6') {
+        const s = sbState.ep6;
+        // P = 140 - slope * Q ; MR = 140 - 2*slope*Q = MC
+        const qm = Math.max(1, (140 - s.mc) / (2 * s.slope));
+        const pm = 140 - s.slope * qm;
+        const qc = (140 - s.mc) / s.slope;
+        const lerner = ((pm - s.mc) / pm).toFixed(2);
+        const profit = Math.round((pm - s.mc) * qm);
+        const dwl = Math.round(0.5 * (pm - s.mc) * (qc - qm));
+
+        container.innerHTML = `
+          <div class="lg:col-span-5 pixel-box bg-cream-retro p-4 flex flex-col gap-3.5">
+            <h3 class="font-black text-base border-b-2 border-[#1a1a1a] pb-1.5">獨占定價與勒納指標</h3>
+            <div>
+              <div class="flex justify-between text-xs font-black mb-1"><span>邊際成本 MC</span><span class="font-mono-pixel text-[#15803d]">$${s.mc}</span></div>
+              <input type="range" min="10" max="90" step="5" value="${s.mc}" oninput="sbState.ep6.mc=+this.value; renderSandbox()" class="w-full pixel-slider"/>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-black mb-1"><span>需求線陡峭度 (斜率)</span><span class="font-mono-pixel text-[#2563eb]">${s.slope.toFixed(1)}</span></div>
+              <input type="range" min="0.5" max="2.0" step="0.1" value="${s.slope}" oninput="sbState.ep6.slope=+this.value; renderSandbox()" class="w-full pixel-slider"/>
+            </div>
+            <div class="pixel-box-sm bg-rose-retro p-3 text-xs font-black space-y-1 font-mono-pixel">
+              <div>獨占價 Pm = $${pm.toFixed(1)} ｜ 產量 Qm = ${qm.toFixed(1)}</div>
+              <div>勒納指標 L = (P−MC)/P = ${lerner}</div>
+              <div>獨占利潤 = $${profit} ｜ 無謂損失 DWL = $${dwl}</div>
+            </div>
+          </div>
+          <div class="lg:col-span-7 pixel-box bg-[#f8f6ee] p-4 flex flex-col items-center justify-center gap-3">
+            <div class="flex items-center gap-3">${SPRITES.monopolist(64)}<div class="speech-bubble">加價率 ${(lerner * 100).toFixed(0)}%，利潤 $${profit}！</div></div>
+            ${renderDiagram('monopoly', 2)}
+          </div>`;
+      } else if (ep.id === 'ep13') {
+        const s = sbState.ep13;
+        if (s.mode === 'cournot') {
+          // Linear demand: P = a - (Q1 + Q2), b = 1
+          const maxQ = Math.max(20, s.a - s.mc);
+          const qStar = +(maxQ / 3).toFixed(1);
+          const pCur = Math.max(0, +(s.a - s.q1 - s.q2).toFixed(1));
+          const pi1 = Math.round((pCur - s.mc) * s.q1);
+          const pi2 = Math.round((pCur - s.mc) * s.q2);
+          const pCournot = +((s.a + 2 * s.mc) / 3).toFixed(1);
+          const pMono = +((s.a + s.mc) / 2).toFixed(1);
+          const qMono = +(maxQ / 2).toFixed(1);
+          const scale = 175 / maxQ;
+          const toX = q => 30 + Math.min(185, q * scale);
+          const toY = q => 150 - Math.min(130, q * (125 / maxQ));
+
+          container.innerHTML = `
+            <div class="lg:col-span-5 pixel-box bg-cream-retro p-4 flex flex-col gap-3">
+              <div class="flex gap-2">
+                <button onclick="sbState.ep13.mode='cournot'; playBlip('click'); renderSandbox()" class="flex-1 pixel-btn py-1.5 text-xs font-black bg-amber-retro">Cournot 產量模型</button>
+                <button onclick="sbState.ep13.mode='bertrand'; playBlip('click'); renderSandbox()" class="flex-1 pixel-btn py-1.5 text-xs font-black bg-white">Bertrand 價格戰</button>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <div class="flex justify-between text-[11px] font-black"><span>需求截距 a</span><span class="font-mono-pixel">${s.a}</span></div>
+                  <input type="range" min="80" max="160" step="10" value="${s.a}" oninput="sbState.ep13.a=+this.value; renderSandbox()" class="w-full pixel-slider"/>
+                </div>
+                <div>
+                  <div class="flex justify-between text-[11px] font-black"><span>邊際成本 MC</span><span class="font-mono-pixel">${s.mc}</span></div>
+                  <input type="range" min="10" max="50" step="5" value="${s.mc}" oninput="sbState.ep13.mc=+this.value; renderSandbox()" class="w-full pixel-slider"/>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-black"><span>A店產量 Q₁</span><span class="font-mono-pixel text-[#2563eb]">${s.q1}</span></div>
+                <input type="range" min="0" max="${maxQ}" step="1" value="${Math.min(maxQ, s.q1)}" oninput="sbState.ep13.q1=+this.value; renderSandbox()" class="w-full pixel-slider"/>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-black"><span>B店產量 Q₂</span><span class="font-mono-pixel text-[#dc2626]">${s.q2}</span></div>
+                <input type="range" min="0" max="${maxQ}" step="1" value="${Math.min(maxQ, s.q2)}" oninput="sbState.ep13.q2=+this.value; renderSandbox()" class="w-full pixel-slider"/>
+              </div>
+              <button onclick="convergeCournot()" class="pixel-btn bg-sage-retro py-2 text-xs font-black">🎯 一鍵迭代收斂至 Cournot 均衡 (Q₁*=${qStar}, Q₂*=${qStar})</button>
+              <div class="pixel-box-sm bg-white p-2.5 text-xs font-mono-pixel font-black space-y-1">
+                <div>市場價 P = $${pCur} ｜ 利潤 π₁ = $${pi1}, π₂ = $${pi2}</div>
+                <div class="text-[11px] text-slate-600 pt-1 border-t border-slate-300">
+                  比較｜獨占(P=$${pMono}, Q=${qMono})・古諾(P=$${pCournot}, Q=${(qStar * 2).toFixed(1)})・競爭(P=$${s.mc}, Q=${maxQ})
+                </div>
+              </div>
+            </div>
+            <div class="lg:col-span-7 pixel-box bg-[#f8f6ee] p-4 flex flex-col items-center justify-center">
+              <div class="text-xs font-black mb-1">雙反應函數圖：R₁(Q₂) 藍線 vs R₂(Q₁) 紅線</div>
+              <svg viewBox="0 0 240 175" class="w-full max-w-[430px]">
+                <line x1="30" y1="15" x2="30" y2="150" stroke="#1a1a1a" stroke-width="2.5"/>
+                <line x1="30" y1="150" x2="220" y2="150" stroke="#1a1a1a" stroke-width="2.5"/>
+                <text x="10" y="20" font-size="10" font-weight="800">Q₂</text>
+                <text x="212" y="165" font-size="10" font-weight="800">Q₁</text>
+                <!-- R1: (0, maxQ) to (maxQ/2, 0) -->
+                <line x1="${toX(0)}" y1="${toY(maxQ)}" x2="${toX(maxQ / 2)}" y2="${toY(0)}" stroke="#2563eb" stroke-width="3"/>
+                <text x="${toX(maxQ / 2) + 3}" y="144" font-size="9.5" font-weight="800" fill="#2563eb">R₁</text>
+                <!-- R2: (0, maxQ/2) to (maxQ, 0) -->
+                <line x1="${toX(0)}" y1="${toY(maxQ / 2)}" x2="${toX(maxQ)}" y2="${toY(0)}" stroke="#dc2626" stroke-width="3"/>
+                <text x="34" y="${toY(maxQ / 2) - 4}" font-size="9.5" font-weight="800" fill="#dc2626">R₂</text>
+                <!-- Cournot Equilibrium -->
+                <circle cx="${toX(qStar)}" cy="${toY(qStar)}" r="5.5" fill="#facc15" stroke="#1a1a1a" stroke-width="2"/>
+                <text x="${toX(qStar) + 7}" y="${toY(qStar) - 5}" font-size="9.5" font-weight="900" fill="#15803d">E*(${qStar},${qStar})</text>
+                <!-- Current (Q1, Q2) -->
+                <circle cx="${toX(s.q1)}" cy="${toY(s.q2)}" r="5.5" fill="#9333ea" stroke="#ffffff" stroke-width="2"/>
+                <text x="${toX(s.q1) + 7}" y="${toY(s.q2) + 11}" font-size="9" font-weight="900" fill="#7e22ce">目前(${s.q1},${s.q2})</text>
+              </svg>
+            </div>`;
+        } else {
+          // Bertrand Price War Mode (MC = 20, Market Demand Q = 120 - P)
+          const mc = 20;
+          const qWin = Math.max(0, 120 - Math.min(s.p1, s.p2));
+          let q1 = 0, q2 = 0, winnerText = '';
+          if (s.p1 < s.p2) {
+            q1 = qWin; q2 = 0; winnerText = '🏆 A店定價較低 → 贏家全拿所有顧客！';
+          } else if (s.p2 < s.p1) {
+            q1 = 0; q2 = qWin; winnerText = '🏆 B店定價較低 → 贏家全拿所有顧客！';
+          } else {
+            q1 = qWin / 2; q2 = qWin / 2;
+            winnerText = s.p1 <= mc ? '💥 雙雙殺到 P = MC = $20！貝特蘭悖論：利潤歸零！' : '🤝 兩家同價 → 平分市場顧客！';
+          }
+          const pi1 = Math.round((s.p1 - mc) * q1);
+          const pi2 = Math.round((s.p2 - mc) * q2);
+
+          container.innerHTML = `
+            <div class="lg:col-span-5 pixel-box bg-cream-retro p-4 flex flex-col gap-3">
+              <div class="flex gap-2">
+                <button onclick="sbState.ep13.mode='cournot'; playBlip('click'); renderSandbox()" class="flex-1 pixel-btn py-1.5 text-xs font-black bg-white">Cournot 產量模型</button>
+                <button onclick="sbState.ep13.mode='bertrand'; playBlip('click'); renderSandbox()" class="flex-1 pixel-btn py-1.5 text-xs font-black bg-rose-retro">Bertrand 價格戰</button>
+              </div>
+              <div class="text-xs font-bold bg-white p-2 rounded border-2 border-[#1a1a1a]">
+                設定：同質手搖飲，固定邊際成本 <b>MC = $20</b>，市場需求 Q = 120 − P
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-black"><span>A店定價 P₁</span><span class="font-mono-pixel text-[#2563eb]">$${s.p1}</span></div>
+                <input type="range" min="20" max="100" step="5" value="${s.p1}" oninput="sbState.ep13.p1=+this.value; renderSandbox()" class="w-full pixel-slider"/>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-black"><span>B店定價 P₂</span><span class="font-mono-pixel text-[#dc2626]">$${s.p2}</span></div>
+                <input type="range" min="20" max="100" step="5" value="${s.p2}" oninput="sbState.ep13.p2=+this.value; renderSandbox()" class="w-full pixel-slider"/>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="stepBertrand()" class="flex-1 pixel-btn bg-amber-retro py-2 text-xs font-black">⚡ 執行下一輪最佳削價反應</button>
+                <button onclick="sbState.ep13.p1=90; sbState.ep13.p2=85; sbState.ep13.round=1; renderSandbox()" class="pixel-btn bg-lslate-retro px-3 py-2 text-xs font-black">↺ 重置</button>
+              </div>
+              <div class="pixel-box-sm ${s.p1 <= mc && s.p2 <= mc ? 'bg-rose-retro' : 'bg-sage-retro'} p-3 text-xs font-black">
+                ${winnerText}
+              </div>
+            </div>
+            <div class="lg:col-span-7 pixel-box bg-[#f8f6ee] p-5 flex flex-col items-center justify-center gap-4">
+              <div class="grid grid-cols-2 gap-4 w-full max-w-md">
+                <div class="pixel-box-sm ${q1 > 0 ? 'bg-dblue-retro' : 'bg-slate-200 opacity-75'} p-3 flex flex-col items-center gap-1.5">
+                  <div class="font-black text-sm">A 店 ($${s.p1})</div>
+                  ${SPRITES.shopkeeper(52)}
+                  <div class="flex -space-x-2 min-h-[36px]">${q1 > 0 ? Array(Math.min(4, Math.ceil(q1 / 25))).fill(SPRITES.consumer(34)).join('') : '<span class="text-xs font-bold text-slate-500">空無一人...</span>'}</div>
+                  <div class="font-mono-pixel text-xs font-black bg-white px-2 py-0.5 rounded border border-[#1a1a1a]">銷量 ${q1}｜利潤 $${pi1}</div>
+                </div>
+                <div class="pixel-box-sm ${q2 > 0 ? 'bg-rose-retro' : 'bg-slate-200 opacity-75'} p-3 flex flex-col items-center gap-1.5">
+                  <div class="font-black text-sm">B 店 ($${s.p2})</div>
+                  ${SPRITES.monopolist(52)}
+                  <div class="flex -space-x-2 min-h-[36px]">${q2 > 0 ? Array(Math.min(4, Math.ceil(q2 / 25))).fill(SPRITES.consumer2(34)).join('') : '<span class="text-xs font-bold text-slate-500">空無一人...</span>'}</div>
+                  <div class="font-mono-pixel text-xs font-black bg-white px-2 py-0.5 rounded border border-[#1a1a1a]">銷量 ${q2}｜利潤 $${pi2}</div>
+                </div>
+              </div>
+            </div>`;
+        }
+      } else if (ep.id === 'ep7') {
+        const s = sbState.ep7;
+        const pay = {
+          'high-high': [10, 10],
+          'high-low': [2, s.cheatPayoff],
+          'low-high': [s.cheatPayoff, 2],
+          'low-low': [5, 5]
+        };
+        const cur = pay[`${s.aChoice}-${s.bChoice}`];
+        const isNE = (s.cheatPayoff > 10 && s.aChoice === 'low' && s.bChoice === 'low') ||
+                     (s.cheatPayoff <= 10 && s.aChoice === 'high' && s.bChoice === 'high');
+
+        container.innerHTML = `
+          <div class="lg:col-span-5 pixel-box bg-cream-retro p-4 flex flex-col gap-3.5">
+            <h3 class="font-black text-base border-b-2 border-[#1a1a1a] pb-1.5">測試最佳反應與納許均衡</h3>
+            <div>
+              <div class="flex justify-between text-xs font-black mb-1"><span>背叛偷降價的誘因報酬</span><span class="font-mono-pixel text-[#dc2626]">${s.cheatPayoff} 萬</span></div>
+              <input type="range" min="6" max="18" step="1" value="${s.cheatPayoff}" oninput="sbState.ep7.cheatPayoff=+this.value; renderSandbox()" class="w-full pixel-slider"/>
+              <p class="text-[11px] text-slate-600 font-bold mt-1">試著把背叛誘因降到 10 萬以下，看看合作會不會變成納許均衡！</p>
+            </div>
+            <div class="pixel-box-sm ${isNE ? 'bg-sage-retro' : 'bg-amber-retro'} p-3 text-xs font-black">
+              <div>目前選擇：A(${s.aChoice === 'high' ? '高價' : '降價'}) vs B(${s.bChoice === 'high' ? '高價' : '降價'}) → 報酬 (${cur[0]}, ${cur[1]})</div>
+              <div class="mt-1 text-sm">${isNE ? '★ 這是納許均衡 (NE)！雙方都不想改！' : '⚠ 非均衡！至少有一方有誘因改變策略！'}</div>
+            </div>
+          </div>
+          <div class="lg:col-span-7 pixel-box bg-[#f8f6ee] p-4 flex flex-col items-center justify-center">
+            <p class="text-xs font-black mb-2">點擊下方任一格子測試該策略組合：</p>
+            <table class="w-full max-w-[360px] text-center border-collapse text-sm font-black">
+              <thead>
+                <tr>
+                  <th class="p-2"></th>
+                  <th class="p-2 bg-dblue-retro border-2 border-[#1a1a1a]">B：維持高價</th>
+                  <th class="p-2 bg-dblue-retro border-2 border-[#1a1a1a]">B：降價促銷</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${['high', 'low'].map(a => `
+                  <tr>
+                    <td class="p-2 bg-rose-retro border-2 border-[#1a1a1a]">A：${a === 'high' ? '高價' : '降價'}</td>
+                    ${['high', 'low'].map(b => {
+                      const sel = s.aChoice === a && s.bChoice === b;
+                      const p = pay[`${a}-${b}`];
+                      return `<td onclick="sbState.ep7.aChoice='${a}'; sbState.ep7.bChoice='${b}'; playBlip('click'); renderSandbox()"
+                        class="p-3 border-2 border-[#1a1a1a] font-mono-pixel cursor-pointer transition-all ${sel ? 'bg-[#facc15] scale-105' : 'bg-white hover:bg-slate-100'}">
+                        (${p[0]}, ${p[1]})
+                      </td>`;
+                    }).join('')}
+                  </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>`;
+      } else if (ep.id === 'ep15') {
+        const s = sbState.ep15;
+        const iL = Math.min(s.iL, s.iH - 10);
+        const iH = Math.max(s.iH, iL + 10);
+        const uFn = x => Math.pow(Math.max(0.01, x), s.alpha);
+        const ev = +(s.p * iH + (1 - s.p) * iL).toFixed(1);
+        const eu = +(s.p * uFn(iH) + (1 - s.p) * uFn(iL)).toFixed(2);
+        const uEv = +uFn(ev).toFixed(2);
+        const ce = +Math.pow(eu, 1 / s.alpha).toFixed(1);
+        const rp = +(ev - ce).toFixed(1);
+
+        let attitude = '風險中立 (Risk Neutral)';
+        let spriteHtml = SPRITES.robot(50);
+        let insText = '無差異：買不買公平保險效用完全相同。';
+        let badgeCls = 'bg-sage-retro';
+        if (s.alpha < 0.98) {
+          attitude = '風險趨避 (Risk Averse)';
+          spriteHtml = SPRITES.consumer(50);
+          insText = `✅ 強烈願意購買公平全險！最高願付額外風險溢酬 $${rp}！`;
+          badgeCls = 'bg-dblue-retro';
+        } else if (s.alpha > 1.02) {
+          attitude = '風險愛好 (Risk Loving)';
+          spriteHtml = SPRITES.adventurer(50);
+          insText = '🎲 拒絕購買公平保險！寧願保留不確定性去賭一把！';
+          badgeCls = 'bg-rose-retro';
+        }
+
+        // Build SVG utility curve path from 0 to 120
+        const maxI = 120;
+        const maxU = uFn(maxI);
+        const toX = x => 30 + (x / maxI) * 185;
+        const toY = u => 150 - (u / maxU) * 130;
+        let pathD = '';
+        for (let i = 0; i <= 40; i++) {
+          const xVal = (i / 40) * maxI;
+          const cmd = i === 0 ? 'M' : 'L';
+          pathD += `${cmd} ${toX(xVal).toFixed(1)} ${toY(uFn(xVal)).toFixed(1)} `;
+        }
+
+        container.innerHTML = `
+          <div class="lg:col-span-5 pixel-box bg-cream-retro p-4 flex flex-col gap-3">
+            <h3 class="font-black text-base border-b-2 border-[#1a1a1a] pb-1">效用函數 U(I) = I^α 模擬</h3>
+            <div>
+              <div class="flex justify-between text-xs font-black"><span>風險態度係數 α</span><span class="font-mono-pixel text-[#2563eb]">α = ${s.alpha.toFixed(2)}</span></div>
+              <input type="range" min="0.25" max="1.50" step="0.05" value="${s.alpha}" oninput="sbState.ep15.alpha=+this.value; renderSandbox()" class="w-full pixel-slider"/>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-black"><span>好結果機率 p</span><span class="font-mono-pixel text-[#15803d]">${Math.round(s.p * 100)}%</span></div>
+              <input type="range" min="0.1" max="0.9" step="0.1" value="${s.p}" oninput="sbState.ep15.p=+this.value; renderSandbox()" class="w-full pixel-slider"/>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <div class="flex justify-between text-[11px] font-black"><span>低財富 I_L</span><span class="font-mono-pixel">$${iL}</span></div>
+                <input type="range" min="5" max="60" step="5" value="${iL}" oninput="sbState.ep15.iL=+this.value; renderSandbox()" class="w-full pixel-slider"/>
+              </div>
+              <div>
+                <div class="flex justify-between text-[11px] font-black"><span>高財富 I_H</span><span class="font-mono-pixel">$${iH}</span></div>
+                <input type="range" min="70" max="120" step="5" value="${iH}" oninput="sbState.ep15.iH=+this.value; renderSandbox()" class="w-full pixel-slider"/>
+              </div>
+            </div>
+            <div class="pixel-box-sm ${badgeCls} p-3 text-xs font-black space-y-1">
+              <div class="flex items-center gap-2">
+                ${spriteHtml}
+                <div>
+                  <div class="text-sm">${attitude}</div>
+                  <div class="font-mono-pixel text-[11px]">EV=$${ev} ｜ CE=$${ce} ｜ RP=${rp >= 0 ? '+' : ''}$${rp}</div>
+                </div>
+              </div>
+              <div class="font-mono-pixel text-[11px] bg-white/80 px-2 py-1 rounded border border-[#1a1a1a]">
+                EU = ${eu} vs U(EV) = ${uEv}
+              </div>
+              <div class="pt-1">${insText}</div>
+            </div>
+          </div>
+          <div class="lg:col-span-7 pixel-box bg-[#f8f6ee] p-4 flex flex-col items-center justify-center">
+            <div class="text-xs font-black mb-1">動態效用曲線 U(I)、弦線與風險溢酬 (RP)</div>
+            <svg viewBox="0 0 240 175" class="w-full max-w-[440px]">
+              <line x1="30" y1="15" x2="30" y2="150" stroke="#1a1a1a" stroke-width="2.5"/>
+              <line x1="30" y1="150" x2="220" y2="150" stroke="#1a1a1a" stroke-width="2.5"/>
+              <text x="6" y="20" font-size="10" font-weight="800">U(I)</text>
+              <text x="206" y="165" font-size="10" font-weight="800">財富I</text>
+              <!-- Utility Curve -->
+              <path d="${pathD}" fill="none" stroke="#2563eb" stroke-width="3"/>
+              <!-- Chord connecting (iL, U(iL)) and (iH, U(iH)) -->
+              <line x1="${toX(iL)}" y1="${toY(uFn(iL))}" x2="${toX(iH)}" y2="${toY(uFn(iH))}" stroke="#64748b" stroke-width="2" stroke-dasharray="4 3"/>
+              <!-- RP Highlight Bar -->
+              <rect x="${Math.min(toX(ce), toX(ev))}" y="142" width="${Math.abs(toX(ev) - toX(ce))}" height="8" fill="#f97316" opacity="0.85"/>
+              <!-- Vertical Lines for EV and CE -->
+              <line x1="${toX(ev)}" y1="${toY(uEv)}" x2="${toX(ev)}" y2="150" stroke="#16a34a" stroke-width="1.8" stroke-dasharray="3 2"/>
+              <line x1="${toX(ce)}" y1="${toY(eu)}" x2="${toX(ce)}" y2="150" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="3 2"/>
+              <!-- Horizontal EU line connecting CE and EV -->
+              <line x1="${toX(ce)}" y1="${toY(eu)}" x2="${toX(ev)}" y2="${toY(eu)}" stroke="#dc2626" stroke-width="2"/>
+              <!-- Key Dots -->
+              <circle cx="${toX(ev)}" cy="${toY(eu)}" r="4.5" fill="#facc15" stroke="#1a1a1a" stroke-width="1.8"/>
+              <circle cx="${toX(ce)}" cy="${toY(eu)}" r="4.5" fill="#ef4444" stroke="#1a1a1a" stroke-width="1.8"/>
+              <circle cx="${toX(ev)}" cy="${toY(uEv)}" r="4.5" fill="#4ade80" stroke="#1a1a1a" stroke-width="1.8"/>
+              <text x="${toX(ev) - 8}" y="164" font-size="9" font-weight="900" fill="#15803d">EV</text>
+              <text x="${toX(ce) - 8}" y="164" font-size="9" font-weight="900" fill="#dc2626">CE</text>
+              <text x="${toX(iL) - 5}" y="164" font-size="8.5" font-weight="800" fill="#475569">I_L</text>
+              <text x="${toX(iH) - 5}" y="164" font-size="8.5" font-weight="800" fill="#475569">I_H</text>
+            </svg>
+          </div>`;
+      } else if (ep.id === 'ep8') {
+        const tax = sbState.ep8.pTax;
+        // Optimal MEC = 20. Market Qm = 60, Optimal Q* = 40. Q(tax) = 60 - tax
+        const q = Math.max(10, 60 - tax);
+        const dwl = Math.round(0.5 * Math.abs(tax - 20) * Math.abs(q - 40));
+        const smokeCount = Math.max(0, Math.round((q - 25) / 8));
+
+        container.innerHTML = `
+          <div class="lg:col-span-5 pixel-box bg-cream-retro p-4 flex flex-col gap-3.5">
+            <h3 class="font-black text-base border-b-2 border-[#1a1a1a] pb-1.5">皮古稅減污模擬 (MEC = $20)</h3>
+            <div>
+              <div class="flex justify-between text-xs font-black mb-1"><span>皮古稅額 Pigouvian Tax (t)</span><span class="font-mono-pixel text-[#15803d]">$${tax}</span></div>
+              <input type="range" min="0" max="40" step="2" value="${tax}" oninput="sbState.ep8.pTax=+this.value; renderSandbox()" class="w-full pixel-slider"/>
+            </div>
+            <div class="pixel-box-sm ${dwl === 0 ? 'bg-sage-retro' : 'bg-rose-retro'} p-3 text-xs font-black space-y-1 font-mono-pixel">
+              <div>工廠產量 Q = ${q} (社會最適 Q* = 40)</div>
+              <div>社會無謂損失 DWL = $${dwl}</div>
+              <div class="text-sm pt-1">${dwl === 0 ? '★ 完美達成社會最適！DWL = 0！' : tax < 20 ? '稅太低 → 依然污染過多' : '稅太高 → 過度抑制生產'}</div>
+            </div>
+          </div>
+          <div class="lg:col-span-7 pixel-box bg-[#f8f6ee] p-5 flex flex-col items-center justify-center gap-3">
+            <div class="flex items-center gap-1 min-h-[34px]">
+              ${smokeCount > 0 ? Array(smokeCount).fill(`<span class="anim-smoke">${SPRITES.smoke(30)}</span>`).join('') : '<span class="text-xs font-black bg-sage-retro px-3 py-1 rounded border-2 border-[#1a1a1a]">🌿 空氣品質達標！</span>'}
+            </div>
+            <div class="flex items-end gap-4">
+              ${SPRITES.factory(74)}
+              ${SPRITES.official(54)}
+              ${SPRITES.consumer2(54)}
+            </div>
+          </div>`;
+      }
+    }
+
+    /* =========================================================================
+       8. BILINGUAL STUDY NOTES RENDERER
+       ========================================================================= */
+    function renderNotes() {
+      const ep = getEp();
+      document.getElementById('notes-chapter-badge').textContent = `${ep.partTag}｜CHAPTER ${ep.chapterNum}`;
+      document.getElementById('notes-title').textContent = ep.fullTitle;
+      const el = document.getElementById('notes-content');
+      el.innerHTML = `
+        <div class="pixel-box-sm bg-white p-4">
+          <h3 class="font-black text-sm bg-dblue-retro px-2.5 py-1 rounded border-2 border-[#1a1a1a] inline-block mb-3">📚 核心雙語名詞 (Key Terms)</h3>
+          <ul class="space-y-2.5 text-xs sm:text-sm">
+            ${ep.notes.terms.map(([en, zh]) => `
+              <li class="border-b border-slate-200 pb-2">
+                <div class="font-mono-pixel font-black text-[#1d4ed8]">${en}</div>
+                <div class="text-slate-800 font-medium mt-0.5">${zh}</div>
+              </li>`).join('')}
+          </ul>
+        </div>
+        <div class="flex flex-col gap-4">
+          <div class="pixel-box-sm bg-white p-4">
+            <h3 class="font-black text-sm bg-sage-retro px-2.5 py-1 rounded border-2 border-[#1a1a1a] inline-block mb-3">📐 必背公式 (Key Formulas)</h3>
+            <ul class="space-y-2 text-xs sm:text-sm font-mono-pixel font-bold text-[#1a1a1a]">
+              ${ep.notes.formulas.map(f => `<li class="bg-cream-retro px-3 py-2 rounded border border-[#1a1a1a]">${f}</li>`).join('')}
+            </ul>
+          </div>
+          <div class="pixel-box-sm bg-white p-4">
+            <h3 class="font-black text-sm bg-rose-retro px-2.5 py-1 rounded border-2 border-[#1a1a1a] inline-block mb-3">⚠ 考試常見陷阱 (Exam Traps)</h3>
+            <ul class="space-y-2 text-xs sm:text-sm font-bold text-slate-800">
+              ${ep.notes.traps.map(t => `<li class="flex gap-2"><span>👉</span><span>${t}</span></li>`).join('')}
+            </ul>
+          </div>
+        </div>`;
+    }
+
+    /* =========================================================================
+       9. FULL 17-CHAPTER TOC MAP RENDERER & MODAL
+       ========================================================================= */
+    function renderTOC() {
+      const grid = document.getElementById('toc-grid');
+      grid.innerHTML = CURRICULUM.map(part => `
+        <div class="pixel-box-sm bg-cream-retro p-4 flex flex-col gap-2.5">
+          <div class="${part.color} px-2.5 py-1.5 rounded border-2 border-[#1a1a1a] text-xs font-black">
+            ${part.part}
+          </div>
+          <div class="space-y-2">
+            ${part.chapters.map(ch => {
+              const hasAnim = Boolean(ch.epId);
+              return `
+                <div onclick="handleChapterClick(${ch.num})"
+                  class="p-2.5 rounded border-2 border-[#1a1a1a] cursor-pointer transition-all hover:-translate-y-0.5 ${
+                    hasAnim ? 'bg-white shadow-[2px_2px_0_#1a1a1a]' : 'bg-[#ece6d6] hover:bg-white'
+                  }">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="font-black text-xs sm:text-sm text-[#1a1a1a]">
+                      Ch ${ch.num}｜${ch.zh}
+                    </div>
+                    ${hasAnim
+                      ? `<span class="shrink-0 text-[10px] font-black bg-amber-retro px-2 py-0.5 rounded border border-[#1a1a1a]">🎬 動畫集</span>`
+                      : `<span class="shrink-0 text-[10px] font-bold bg-lslate-retro px-2 py-0.5 rounded border border-[#1a1a1a]">📖 觀念卡</span>`}
+                  </div>
+                  <div class="text-[11px] font-mono-pixel text-slate-600 font-bold mt-0.5">${ch.en}</div>
+                  <div class="text-[10px] text-slate-500 mt-1 leading-snug">${ch.sections.join(' · ')}</div>
+                </div>`;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function handleChapterClick(chNum) {
+      playBlip('click');
+      let found = null;
+      for (const p of CURRICULUM) {
+        for (const c of p.chapters) {
+          if (c.num === chNum) found = c;
+        }
+      }
+      if (!found) return;
+
+      if (found.epId) {
+        const idx = EPISODES.findIndex(e => e.id === found.epId);
+        if (idx >= 0) {
+          setMode('video');
+          selectEpisode(idx, true);
+        }
+      } else if (found.card) {
+        document.getElementById('modal-ch-badge').textContent = `CHAPTER ${found.num}`;
+        document.getElementById('modal-ch-title').textContent = `Ch ${found.num}｜${found.zh}`;
+        document.getElementById('modal-ch-en').textContent = found.en;
+        document.getElementById('modal-ch-body').innerHTML = `
+          <div class="bg-white p-3 rounded border-2 border-[#1a1a1a]">
+            <div class="text-xs font-black text-[#1d4ed8] mb-1">💡 核心觀念 (Core Concept)</div>
+            <p class="font-medium leading-relaxed">${found.card.core}</p>
+          </div>
+          <div class="bg-white p-3 rounded border-2 border-[#1a1a1a]">
+            <div class="text-xs font-black text-[#15803d] mb-1">📐 關鍵公式 / 概念 (Key Formulas)</div>
+            <ul class="list-disc pl-4 font-mono-pixel text-xs font-bold space-y-1">
+              ${found.card.formulas.map(f => `<li>${f}</li>`).join('')}
+            </ul>
+          </div>
+          <div class="bg-rose-retro/40 p-3 rounded border-2 border-[#1a1a1a]">
+            <div class="text-xs font-black text-[#991b1b] mb-1">⚠ 考試陷阱 (Exam Trap)</div>
+            <p class="font-bold text-xs leading-relaxed">${found.card.trap}</p>
+          </div>`;
+        const relIdx = EPISODES.findIndex(e => e.id === found.relatedEp);
+        const jumpBtn = document.getElementById('modal-jump-btn');
+        jumpBtn.textContent = `🎬 前往相關動畫：${EPISODES[relIdx].shortTitle}`;
+        jumpBtn.onclick = () => {
+          closeChapterModal();
+          setMode('video');
+          selectEpisode(relIdx, true);
+        };
+        const modal = document.getElementById('chapter-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closeChapterModal() {
+      const modal = document.getElementById('chapter-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    /* =========================================================================
+       10. INITIALIZE ON LOAD
+       ========================================================================= */
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('brand-logo-slot').innerHTML = SPRITES.shopkeeper(28);
+      renderEpisodeRibbon();
+      setMode('video');
+      selectEpisode(0, false);
+    });
+  </script>
+</body>
+</html>
